@@ -105,18 +105,17 @@
 
 
         /* Demo V2: Gen-Z Vibrant Blue + Violet + Coral Rose Theme */
-        :root { --grad-genz: linear-gradient(135deg, #581c87 0%, #be185d 55%, #e11d48 100%); --grad-soft: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 100%); }
-        
-         body, .phone-container { background: #fdf8fa; }
-        
-        .demo-hero { background: var(--grad-genz); color: #fff; border-radius: 22px; padding: 20px 18px; margin-bottom: 14px; box-shadow: 0 12px 26px rgba(109, 40, 217, 0.24); }
-        .demo-pill { display: inline-block; background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
-        
-        .demo-hero h1 { color: #ffffff !important; font-size: 22px; font-weight: 800; line-height: 1.24; margin-bottom: 6px; letter-spacing: -0.02em; }
-
-        .demo-hero p { font-size: 13px; color: rgba(255,255,255,0.92); line-height: 1.45; margin-bottom: 14px; }
+        /* Demo V2: Clean Harmonious Light Hero (No Heavy Dark Box) */
+        :root { --grad-genz: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); --grad-soft: linear-gradient(135deg, #f8faff 0%, #f5f3ff 100%); }
+        body, .phone-container { background: #f8fafc; }
+        .demo-hero { background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%); color: #0f172a; border: 1.5px solid #ddd6fe; border-radius: 22px; padding: 20px 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06); }
+        .demo-pill { display: inline-block; background: #ede9fe; color: #5b21b6; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+        .demo-hero h1 { color: #0f172a !important; font-size: 22px; font-weight: 800; line-height: 1.24; margin-bottom: 6px; letter-spacing: -0.02em; }
+        .demo-hero p { font-size: 13px; color: #475569; line-height: 1.45; margin-bottom: 14px; }
         .demo-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .demo-step-box { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; font-weight: 700; }
+        .demo-step-box { background: #ffffff; border: 1px solid #ddd6fe; color: #4c1d95; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; font-weight: 800; }
+
+        
         .demo-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px 14px; margin-bottom: 14px; }
         .demo-sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 15px; font-weight: 800; color: #0f172a; }
         .demo-3grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
