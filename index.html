@@ -129,7 +129,11 @@
         details.demo-faq { border-bottom: 1px solid #f1f5f9; padding: 9px 0; font-size: 12px; }
         details.demo-faq summary { font-weight: 800; color: #1e293b; cursor: pointer; }
         details.demo-faq p { color: #475569; margin-top: 5px; line-height: 1.45; }
-    </style>
+
+      #modal-quiz .modal-card { background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%); border: 1px solid #ddd6fe; }
+      #modal-quiz .quiz-option { background: #ffffff; border: 1.5px solid #e2e8f0; color: #1e293b; border-radius: 12px; transition: 0.15s; }
+      #modal-quiz .quiz-option:hover, #modal-quiz .quiz-option.selected { background: #f5f3ff; border-color: #6d28d9; color: #4c1d95; font-weight: 700; }
+</style>
     
 <script>
     (function() {
@@ -1585,12 +1589,73 @@
                 }
             }, 300);
         }
+    function scrollCurrentViewDown() {
+          const box = document.querySelector('.phone-container');
+          if (box && box.scrollHeight > box.clientHeight + 20) {
+              box.scrollBy({ top: 320, behavior: 'smooth' });
+          } else {
+              window.scrollBy({ top: 320, behavior: 'smooth' });
+          }
+      }
+      function updateScrollHint() {
+          const hint = document.getElementById('scroll-hint-arrow');
+          if (!hint) return;
+          const box = document.querySelector('.phone-container');
+          const scrolled = Math.max(window.scrollY || 0, box ? box.scrollTop : 0);
+          const atBottom = (window.innerHeight + window.scrollY >= document.body.offsetHeight - 60) ||
+                           (box && box.scrollHeight > box.clientHeight + 20 && box.scrollTop + box.clientHeight >= box.scrollHeight - 60);
+          hint.style.display = (scrolled > 140 || atBottom) ? 'none' : 'flex';
+      }
+      window.addEventListener('scroll', updateScrollHint);
+      document.querySelector('.phone-container')?.addEventListener('scroll', updateScrollHint);
 
-            window.addEventListener('scroll', () => {
-            const hint = document.getElementById('scroll-hint-arrow');
-            if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
-        });
+      function openProductRequestModal() {
+          const modal = document.getElementById('modal-request-product');
+          if (modal) modal.style.display = 'flex';
+      }
+      async function submitProductRequest() {
+          const prod = (document.getElementById('req-product-name')?.value || '').trim();
+          const email = (document.getElementById('req-user-email')?.value || '').trim();
+          if (!prod || !email || !email.includes('@')) {
+              alert('Please enter both the K-Beauty product name and your email.');
+              return;
+          }
+          try {
+              await fetch('/api/save-lead', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                      email,
+                      name: localStorage.getItem('skintic_name') || 'Product Requester',
+                      recommendedProduct: `[CUSTOMER REQUEST] ${prod}`,
+                      source: 'product_request'
+                  })
+              });
+          } catch (e) {}
+          alert(`💜 Thank you! We received your request for "${prod}" and will email ${email} once it is added.`);
+          document.getElementById('req-product-name').value = '';
+          closeModals();
+      }
 
+            
     </script>
+
+      <div id="modal-request-product" class="overlay-modal">
+          <div class="modal-card" style="position:relative;">
+              <button type="button" onclick="closeModals()" style="position:absolute; right:14px; top:14px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; color:#475569; cursor:pointer;">✕</button>
+              <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">💬 Request a K-Beauty Product</h3>
+              <p style="font-size:12.5px; color:#475569; margin-bottom:14px; line-height:1.45;">Tell us which Korean skincare product you want us to carry. We'll email you as soon as it's added!</p>
+              <div class="form-group" style="text-align:left;">
+                  <label>Brand &amp; Product Name *</label>
+                  <input type="text" id="req-product-name" placeholder="e.g., Round Lab Birch Juice Sunscreen">
+              </div>
+              <div class="form-group" style="text-align:left;">
+                  <label>Your Email (for restock alert) *</label>
+                  <input type="email" id="req-user-email" placeholder="you@example.com">
+              </div>
+              <button type="button" class="btn-primary" onclick="submitProductRequest()">Submit Request</button>
+          </div>
+      </div>
+
 </body>
 </html>
