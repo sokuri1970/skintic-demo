@@ -266,7 +266,7 @@
                     </div>
                     
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        <div style="font-size:24px; margin-bottom:6px;">🤳</div>
+                        <div style="font-size:24px; margin-bottom:6px;">👩🏻</div>
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
@@ -303,17 +303,22 @@
             </div>
 
             <!-- 5. Soft Editorial Why Skintic AI Card (No Dark Box, No Silicon2) -->
-            <div style="background:linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border:1px solid #ddd6fe; border-radius:22px; padding:18px 16px; margin-bottom:14px; font-size:12.5px; line-height:1.55;">
-                <div style="font-size:14.5px; font-weight:800; color:#4c1d95; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
-                <div style="color:#475569;">Powered by live global K-Beauty trend &amp; bestseller data (including <strong style="color:#0f172a;">StyleKorean.com</strong>). Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven icon per routine step</strong> so you never suffer from choice overload.</div>
-                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #ede9fe;">
-                    <button type="button" onclick="openProductRequestModal()" style="background:none; border:none; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; padding:0;">
-                        💬 Looking for a specific K-Beauty item? <u style="margin-left:3px;">Request it here →</u>
-                    </button>
+            <!-- Independent Customer Product Request Banner (High Visibility) -->
+            <div onclick="openProductRequestModal()" style="background:#ffffff; border:1.5px dashed #a78bfa; border-radius:18px; padding:13px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 4px 14px rgba(109,40,217,0.06);">
+                <div>
+                    <div style="font-size:12.5px; font-weight:800; color:#4c1d95;">💬 Missing your favorite K-Beauty item?</div>
+                    <div style="font-size:11px; color:#64748b; margin-top:2px;">Tell us what to stock next &amp; get notified</div>
                 </div>
+                <span style="background:#f5f3ff; color:#6d28d9; font-size:11.5px; font-weight:800; padding:6px 11px; border-radius:999px; white-space:nowrap;">Request →</span>
             </div>
 
-            <!-- 6. Frequently Asked Questions (US Warehouses & No Silicon2) -->
+            <!-- 5. Soft Editorial Why Skintic AI Card (No StyleKorean.com) -->
+            <div style="background:linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border:1px solid #ddd6fe; border-radius:22px; padding:18px 16px; margin-bottom:14px; font-size:12.5px; line-height:1.55;">
+                <div style="font-size:14.5px; font-weight:800; color:#4c1d95; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
+                <div style="color:#475569;">Powered by live global K-Beauty dermatological &amp; trend data. Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven bestseller per routine step</strong> so you never suffer from choice overload.</div>
+            </div>
+
+            <!-- 6. Frequently Asked Questions -->
             <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
                 <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:8px;">❓ Frequently Asked Questions</div>
                 <details class="demo-faq"><summary>1. Are my selfie photos saved on your server?</summary><p>Never. Your photo is analyzed in real time and permanently deleted right after generating your routine.</p></details>
@@ -323,12 +328,12 @@
             </div>
 
             <div class="partners">
-                <p class="partner-title">Official K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
-                <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span></div>
+                <p class="partner-title">Curated K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
+                <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span><span>|</span><span>COSRX</span></div>
             </div>
 
-            <!-- Floating Mobile Scroll Indicator -->
-            <div id="scroll-hint-arrow" onclick="window.scrollBy({top: 320, behavior: 'smooth'})" style="position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.78); color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 12px rgba(0,0,0,0.18);">↓</div>
+            <!-- Translucent Glass Scroll Indicator (Works on Both PC & Mobile) -->
+            <div id="scroll-hint-arrow" onclick="scrollCurrentViewDown()" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(109,40,217,0.28); color:#6d28d9; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 14px rgba(109,40,217,0.14);">↓</div>
         </div>
 
         <div id="view-report" class="page-view">
@@ -336,7 +341,7 @@
             
             <div class="report-header">
                 <div>
-                    <div class="report-title">Skintic AI K-Beauty Skin Report</div>
+                    <div class="report-title">Skintic AI<br>K-Beauty Skin Report</div>
                     <span class="target-tag" id="report-target-badge">Glass Skin Potential</span>
                 </div>
                 <div class="score-badge">68<span class="score-sub">Skin Score</span></div>
@@ -532,7 +537,11 @@
 
     <div id="modal-history" class="overlay-modal">
         <div class="modal-card">
-            <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">📦 My Routine & 1-Click Reorder</h3>
+            <div style="position:relative; margin-bottom:6px;">
+                <button type="button" onclick="closeModals()" aria-label="Close" style="position:absolute; right:-4px; top:-6px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:800; color:#475569; cursor:pointer;">✕</button>
+                <h3 style="font-size:18px; font-weight:800; color:#0f172a;">📦 My Routine &amp; 1-Click Reorder</h3>
+            </div>
+
             <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Your saved K-Beauty routines & quick reorder history.</p>
             <div id="history-list-container"></div>
             <button type="button" class="btn-retake" onclick="closeModals()">Close</button>
@@ -1365,7 +1374,7 @@
             ctx.fillStyle = '#1e293b';
             ctx.font = '20px sans-serif';
             if (hasScore) {
-                ctx.fillText(`Overall Skin Score — ${aiResultMetrics.score}/100`, 40, curY); curY += 30;
+                <div style="font-weight:800; color:#4c1d95; background:#f5f3ff; padding:6px 10px; border-radius:8px; margin-bottom:8px;">Overall Skin Score — ${currentScore}/100</div>
                 ctx.fillText(`Redness intensity — ${aiResultMetrics.red ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Moisture balance — ${aiResultMetrics.blue ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Visible pores index — ${aiResultMetrics.green ?? '—'}/100`, 40, curY);
