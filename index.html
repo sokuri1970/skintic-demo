@@ -180,10 +180,11 @@
                 <span style="display:inline-block; background:#ede9fe; color:#5b21b6; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.02em; margin-bottom:10px;">⚡ 30-SECOND AI SKIN SCAN · FREE · NO SIGN-UP</span>
                 <h1 style="font-size:25px; font-weight:800; color:#0f172a; line-height:1.2; letter-spacing:-0.03em; margin-bottom:8px;">Find Your Perfect<br><span style="color:#6d28d9;">K-Beauty Skincare Routine</span></h1>
                 <p style="font-size:13.5px; color:#475569; line-height:1.5; max-width:340px; margin:0 auto 14px;">Skintic AI finds the exact K-Beauty skincare products tailored to your skin.</p>
-                <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(15,23,42,0.05); font-size:11.5px; font-weight:700; color:#334155;">
-                    <span>1. Profile</span><span style="color:#cbd5e1;">→</span><span>2. AI Scan</span><span style="color:#cbd5e1;">→</span><span style="color:#6d28d9;">3. Curated Routine</span>
-                </div>
+
+            <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(15,23,42,0.05); font-size:11.5px; font-weight:700; color:#334155;">
+            <span>1. Analyze</span><span style="color:#cbd5e1;">→</span><span>2. Recommend</span><span style="color:#cbd5e1;">→</span><span style="color:#6d28d9;">3. Buy</span>
             </div>
+        </div>
 
             <!-- 2. Your Skin Profile (Moved Above Analysis, "(Optional)" Removed) -->
             <section class="profile-card" aria-labelledby="profile-heading" style="border:none; box-shadow:0 4px 20px rgba(15,23,42,0.04); border-radius:22px;">
@@ -263,18 +264,21 @@
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Live selfie</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Scan Now</span>
                     </div>
+                    
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        <div style="font-size:24px; margin-bottom:6px;">🖼️</div>
+                        <div style="font-size:24px; margin-bottom:6px;">🤳</div>
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
-                        <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload photo</div>
+                        <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
                     </div>
+                    
                     <div onclick="openQuizModal()" style="background:#f5f3ff; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
                         <div style="font-size:24px; margin-bottom:6px;">📝</div>
                         <div style="font-size:12px; font-weight:800; color:#4c1d95;">30-Sec Quiz</div>
                         <div style="font-size:10px; color:#6d28d9; margin:3px 0 10px;">12 questions</div>
                         <span style="display:block; background:#1e1b4b; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Start Quiz</span>
                     </div>
+                    
                 </div>
                 <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:10px; font-weight:600;">
                     🔒 Takes ~30 seconds · Photos deleted immediately after scan
@@ -298,28 +302,35 @@
                 </div>
             </div>
 
-            <!-- 5. Silicon2 / StyleKorean Curation Principle & FAQ -->
-            <div style="background:#1e1b4b; color:#fff; border-radius:20px; padding:18px 16px; margin-bottom:14px; font-size:12px; line-height:1.55;">
-                <div style="font-size:14px; font-weight:800; color:#c4b5fd; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
-                <div style="color:#e2e8f0;">Powered by live global K-Beauty trend &amp; inventory data from <strong>Silicon2 (StyleKorean.com)</strong>. Instead of thousands of paid ads, we curate <strong>only 1 proven bestseller per routine step</strong> so you never suffer from choice overload.</div>
+            <!-- 5. Soft Editorial Why Skintic AI Card (No Dark Box, No Silicon2) -->
+            <div style="background:linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border:1px solid #ddd6fe; border-radius:22px; padding:18px 16px; margin-bottom:14px; font-size:12.5px; line-height:1.55;">
+                <div style="font-size:14.5px; font-weight:800; color:#4c1d95; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
+                <div style="color:#475569;">Powered by live global K-Beauty trend &amp; bestseller data (including <strong style="color:#0f172a;">StyleKorean.com</strong>). Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven icon per routine step</strong> so you never suffer from choice overload.</div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #ede9fe;">
+                    <button type="button" onclick="openProductRequestModal()" style="background:none; border:none; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; padding:0;">
+                        💬 Looking for a specific K-Beauty item? <u style="margin-left:3px;">Request it here →</u>
+                    </button>
+                </div>
             </div>
 
+            <!-- 6. Frequently Asked Questions (US Warehouses & No Silicon2) -->
             <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
                 <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:8px;">❓ Frequently Asked Questions</div>
                 <details class="demo-faq"><summary>1. Are my selfie photos saved on your server?</summary><p>Never. Your photo is analyzed in real time and permanently deleted right after generating your routine.</p></details>
-                <details class="demo-faq"><summary>2. How are the 6-step K-Beauty products chosen?</summary><p>We match your skin metrics against top-performing authentic K-Beauty products stocked by Silicon2 (StyleKorean), selecting just 1 top item per step.</p></details>
-                <details class="demo-faq"><summary>3. Where do orders ship from?</summary><p>All orders ship directly from Silicon2's global fulfillment center in South Korea with full tracking.</p></details>
+                <details class="demo-faq"><summary>2. How are the 6-step K-Beauty products chosen?</summary><p>We match your skin metrics against top-performing authentic K-Beauty bestsellers tracked globally, selecting just 1 top item per step.</p></details>
+                <details class="demo-faq"><summary>3. Where do orders ship from?</summary><p>North American orders ship fast directly from our official U.S. warehouses (California &amp; New Jersey), and international orders ship from South Korea with full tracking.</p></details>
                 <details class="demo-faq"><summary>4. Is Skintic AI a medical diagnosis?</summary><p>No. Skintic AI provides cosmetic skincare routines only and is not a substitute for professional dermatological advice.</p></details>
             </div>
 
             <div class="partners">
-                <p class="partner-title">Official K-Beauty Brands • Curated via Silicon2 Global</p>
+                <p class="partner-title">Official K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
                 <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span></div>
             </div>
+
+            <!-- Floating Mobile Scroll Indicator -->
+            <div id="scroll-hint-arrow" onclick="window.scrollBy({top: 320, behavior: 'smooth'})" style="position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.78); color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 12px rgba(0,0,0,0.18);">↓</div>
         </div>
 
-
-          
         <div id="view-report" class="page-view">
         <div id="email-status-banner" style="padding:10px 12px; border-radius:10px; font-size:11.5px; font-weight:700; margin-bottom:14px; text-align:center; cursor:pointer;"></div>
             
@@ -1280,9 +1291,6 @@
             if (typeof renderRoutineCartUI === 'function') renderRoutineCartUI();
         }
 
-
-
-        
         function updateTotalPrice() {
             const isUpsell = document.getElementById('upsell-check').checked;
             totalPrice = isUpsell ? 38.00 : 22.00;
@@ -1568,7 +1576,12 @@
                 }
             }, 300);
         }
-        
+
+            window.addEventListener('scroll', () => {
+            const hint = document.getElementById('scroll-hint-arrow');
+            if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
+        });
+
     </script>
 </body>
 </html>
