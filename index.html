@@ -1201,13 +1201,13 @@
             };
             
 
-            emailjs.send('service_3spn9dv', 'template_gr04v5s', templateParams)
-                .then(function(response) {
-                    console.log('Skintic AI K-Beauty Skin Report Email Sent!', response.status);
-                }, function(error) {
-                    console.log('Email Send Error:', error);
-                });
-        }
+            // [정식 오픈 전까지 이메일 발송 일시 정지 - 무료 200건 한도 보존]
+            // emailjs.send('service_3spn9dv', 'template_gr04v5s', templateParams)
+            //     .then(function(response) {
+            //         console.log('Skintic AI K-Beauty Skin Report Email Sent!', response.status);
+            //     }, function(error) {
+            //         console.log('Email Send Error:', error);
+            //     });
 
 
         function unlockReport(withEmail) {
