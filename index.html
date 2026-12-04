@@ -1282,7 +1282,7 @@
                     banner.style.border = '1px solid #a7f3d0';
                     banner.style.color = '#065f46';
                     banner.onclick = null;
-                    banner.innerText = `✅ Report saved & sent to ${userEmail}`;
+                    banner.innerText = `✅ Saved to My Routine & sent to ${userEmail}`;
 
                     sendReportEmail(userEmail, prodName, advice);
                 } else {
@@ -1377,8 +1377,9 @@
             curY += 34;
             ctx.fillStyle = '#1e293b';
             ctx.font = '20px sans-serif';
-            if (hasScore) {
-                <div style="font-weight:800; color:#4c1d95; background:#f5f3ff; padding:6px 10px; border-radius:8px; margin-bottom:8px;">Overall Skin Score — ${currentScore}/100</div>
+            
+           if (hasScore) {
+                ctx.fillText(`Overall Skin Score — ${currentScore}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Redness intensity — ${aiResultMetrics.red ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Moisture balance — ${aiResultMetrics.blue ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Visible pores index — ${aiResultMetrics.green ?? '—'}/100`, 40, curY);
