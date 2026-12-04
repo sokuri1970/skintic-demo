@@ -1459,15 +1459,6 @@
             alert("📥 Your full Skintic AI Skin Report has been saved to your gallery!");
         }
 
-
-
-        function generateBeforeAfter() {
-            let day1Date = new Date().toLocaleDateString('en-US');
-            try { day1Date = localStorage.getItem('skintic_day1_date') || day1Date; } catch(e) {}
-            const todayDate = new Date().toLocaleDateString('en-US');
-            alert(`📸 [Before / After Tracker Ready]\n\n• Date Stamp: BEFORE (${day1Date}) vs AFTER (${todayDate})\n• Verified by: Skintic (skintic.ai)\n\n※ Submit a 2-week follow-up scan to unlock 20% OFF your next routine!`);
-        }
-
           function goToCheckout() {
             if (selectedCartItems && selectedCartItems.length > 0) {
                 proceedCartToCheckout();
