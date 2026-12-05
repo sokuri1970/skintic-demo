@@ -274,20 +274,7 @@
                     </div>
                     
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        
-                        <div style="width:40px; height:40px; border-radius:50%; overflow:hidden; margin:0 auto 6px; border:2px solid #ddd6fe; background:#fde8e8; display:flex; align-items:center; justify-content:center;">
-                            <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
-                                <circle cx="32" cy="32" r="32" fill="#fce7f3"/>
-                                <path d="M16 58c0-9 7-15 16-15s16 6 16 15" fill="#6d28d9"/>
-                                <path d="M20 26c0-8 5-14 12-14s12 6 12 14v8H20v-8z" fill="#92400e"/>
-                                <circle cx="32" cy="27" r="10" fill="#fed7aa"/>
-                                <circle cx="28.5" cy="26" r="1.2" fill="#1e293b"/>
-                                <circle cx="35.5" cy="26" r="1.2" fill="#1e293b"/>
-                                <path d="M29 31c1.8 1.5 4.2 1.5 6 0" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        
-                        
+                        <img src="https://pexels.com" alt="Face scan sample" style="width:42px; height:42px; border-radius:50%; object-fit:cover; margin:0 auto 6px; display:block; border:2px solid #ddd6fe;">
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
@@ -973,22 +960,23 @@
             const group = input.closest('div');
             if (!group) return;
             group.querySelectorAll('.q-pill').forEach(span => {
-                span.style.background = '#fff';
+                span.style.background = '#ffffff';
                 span.style.borderColor = '#e2e8f0';
                 span.style.color = '#334155';
             });
             const active = input.nextElementSibling;
             if (!active) return;
             if (input.value === '0') {
-                active.style.background = '#475569';
-                active.style.borderColor = '#334155';
-                active.style.color = '#ffffff';
+                active.style.background = '#f1f5f9';
+                active.style.borderColor = '#94a3b8';
+                active.style.color = '#475569';
             } else {
-                active.style.background = '#eef2ff';
-                active.style.borderColor = '#4f46e5';
-                active.style.color = '#4338ca';
+                active.style.background = 'linear-gradient(135deg, #f5f3ff 0%, #fce7f3 100%)';
+                active.style.borderColor = '#7c3aed';
+                active.style.color = '#5b21b6';
             }
         }
+
 
         function submitTwelveStepQuiz() {
             const totals = { Dryness: 0, Oiliness: 0, Redness: 0, Pores: 0, Pigmentation: 0, Wrinkles: 0 };
@@ -1684,7 +1672,7 @@
           closeModals();
       }
 
-        function openHistory() {
+                window.openHistory = function() {
             let modalEl = document.getElementById('modal-history');
             if (!modalEl) {
                 modalEl = document.createElement('div');
@@ -1700,25 +1688,59 @@
                 ? `<div style="padding:20px;color:#64748b;font-size:13px;">No saved routines yet. Run an AI Scan or 30-Sec Quiz to save your first routine!</div>`
                 : records.map(r => `<div class="history-item"><div style="font-size:11px;color:#64748b;font-weight:700;">${r.date || ''} • ${r.skinType || 'Personalized'}</div><div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:3px;">${r.product || ''}</div><button type="button" class="btn-reorder" onclick="loadRoutineToCart('${(r.product || '').replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button></div>`).join('');
             modalEl.style.display = 'flex';
-        }
+        };
 
-        const _origSaveImg = typeof savePrescriptionImage === 'function' ? savePrescriptionImage : null;
-        window.currentScore = 76;
-        function savePrescriptionImage() {
-            window.currentScore = aiResultMetrics.score ?? 76;
-            if (!document.getElementById('export-canvas')) {
-                const c = document.createElement('canvas');
-                c.id = 'export-canvas';
-                c.style.display = 'none';
-                document.body.appendChild(c);
+        window.openCuratedShop = function() {
+            const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
+            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
+            if (typeof syncProfileContact === 'function') syncProfileContact();
+            if (typeof renderReport === 'function') renderReport();
+            document.querySelectorAll('#view-report .score-badge, #view-report .metrics-wrap, #view-report .metric-row, #view-report .ai-advice').forEach(el => {
+                el.style.display = 'none';
+            });
+        };
+
+        window.savePrescriptionImage = function() {
+            try {
+                let canvas = document.getElementById('export-canvas');
+                if (!canvas) {
+                    canvas = document.createElement('canvas');
+                    canvas.id = 'export-canvas';
+                    canvas.style.display = 'none';
+                    document.body.appendChild(canvas);
+                }
+                canvas.width = 720;
+                canvas.height = 960;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 720, 960);
+                ctx.fillStyle = '#6d28d9';
+                ctx.fillRect(0, 0, 720, 140);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 30px sans-serif';
+                ctx.fillText('Skintic AI — K-Beauty Skin Report', 40, 68);
+                ctx.font = '18px sans-serif';
+                ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), 40, 108);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 22px sans-serif';
+                const prodName = document.getElementById('main-product-name')?.innerText || 'Curated K-Beauty Routine';
+                ctx.fillText('Recommended Hero: ' + prodName, 40, 210);
+
+                ctx.font = '18px sans-serif';
+                ctx.fillStyle = '#334155';
+                const scoreText = aiResultMetrics.score != null ? `Overall Skin Score: ${aiResultMetrics.score}/100` : 'Assessment Mode: 30-Second Skin Quiz';
+                ctx.fillText(scoreText, 40, 255);
+
+                const link = document.createElement('a');
+                link.download = 'Skintic-AI-Skin-Report.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                alert('Report download error: ' + err.message);
             }
-            if (_origSaveImg) _origSaveImg();
-        }
+        };
 
-
-
-
-        
     </script>
          <div id="modal-request-product" class="overlay-modal">
             <div class="modal-card" style="position:relative;">
