@@ -129,11 +129,7 @@
         details.demo-faq { border-bottom: 1px solid #f1f5f9; padding: 9px 0; font-size: 12px; }
         details.demo-faq summary { font-weight: 800; color: #1e293b; cursor: pointer; }
         details.demo-faq p { color: #475569; margin-top: 5px; line-height: 1.45; }
-
-      #modal-quiz .modal-card { background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%); border: 1px solid #ddd6fe; }
-      #modal-quiz .quiz-option { background: #ffffff; border: 1.5px solid #e2e8f0; color: #1e293b; border-radius: 12px; transition: 0.15s; }
-      #modal-quiz .quiz-option:hover, #modal-quiz .quiz-option.selected { background: #f5f3ff; border-color: #6d28d9; color: #4c1d95; font-weight: 700; }
-</style>
+    </style>
     
 <script>
     (function() {
@@ -180,19 +176,15 @@
 
         <div id="view-home" class="page-view active-view">
             <!-- 1. Clean Editorial Hero (No Heavy Box) -->
-            <!-- 1. Left-Aligned Editorial Hero -->            
-            <!-- 1. Centered Layout with Left-Aligned Two-Line Title Block -->
             <div style="text-align:center; padding: 10px 6px 18px;">
                 <span style="display:inline-block; background:#ede9fe; color:#5b21b6; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.02em; margin-bottom:10px;">⚡ 30-SECOND AI SKIN SCAN · FREE · NO SIGN-UP</span>
-                <div style="margin:0 0 8px 0;">
-                    <h1 style="text-align:center; font-size:25px; font-weight:800; color:#0f172a; line-height:1.2; letter-spacing:-0.03em; margin:0;">Find Your Perfect<br><span style="color:#6d28d9;">K-Beauty Skincare Routine</span></h1>
-                </div>
+                <h1 style="font-size:25px; font-weight:800; color:#0f172a; line-height:1.2; letter-spacing:-0.03em; margin-bottom:8px;">Find Your Perfect<br><span style="color:#6d28d9;">K-Beauty Skincare Routine</span></h1>
                 <p style="font-size:13.5px; color:#475569; line-height:1.5; max-width:340px; margin:0 auto 14px;">Skintic AI finds the exact K-Beauty skincare products tailored to your skin.</p>
-                <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(15,23,42,0.05); font-size:11.5px; font-weight:700; color:#334155;">
-                    <span>1. Analyze</span><span style="color:#cbd5e1;">→</span><span>2. Recommend</span><span style="color:#cbd5e1;">→</span><span style="color:#6d28d9;">3. Buy</span>
-                </div>
-            </div>
 
+            <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(15,23,42,0.05); font-size:11.5px; font-weight:700; color:#334155;">
+            <span>1. Analyze</span><span style="color:#cbd5e1;">→</span><span>2. Recommend</span><span style="color:#cbd5e1;">→</span><span style="color:#6d28d9;">3. Buy</span>
+            </div>
+        </div>
 
             <!-- 2. Your Skin Profile (Moved Above Analysis, "(Optional)" Removed) -->
             <section class="profile-card" aria-labelledby="profile-heading" style="border:none; box-shadow:0 4px 20px rgba(15,23,42,0.04); border-radius:22px;">
@@ -241,10 +233,10 @@
                     <div class="profile-options">
                         <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Dryness"><span>Dryness</span></label>
                         <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Oiliness"><span>Oiliness</span></label>
-                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Redness"><span>Redness &amp; Sensitivity</span></label>
-                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pores"><span>Acne &amp; Pores</span></label>
-                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pigmentation"><span>Dark Spots</span></label>
-                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Wrinkles"><span>Fine Lines &amp; Wrinkles</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Redness"><span>Redness</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pores"><span>Pores</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pigmentation"><span>Pigmentation</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Wrinkles"><span>Wrinkles</span></label>
                     </div>
                 </fieldset>
                 <fieldset class="profile-safety">
@@ -274,12 +266,11 @@
                     </div>
                     
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        <img src="https://pexels.com" alt="Face scan sample" style="width:42px; height:42px; border-radius:50%; object-fit:cover; margin:0 auto 6px; display:block; border:2px solid #ddd6fe;">
+                        <div style="font-size:24px; margin-bottom:6px;">🤳</div>
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
                     </div>
-
                     
                     <div onclick="openQuizModal()" style="background:#f5f3ff; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
                         <div style="font-size:24px; margin-bottom:6px;">📝</div>
@@ -303,33 +294,26 @@
                         <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Curated 6-Step Routine Shop</strong>
                         <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1 top K-Beauty icon per step (zero choice overload)</span>
                     </button>
-                    
                     <button type="button" onclick="openHistory()" style="background:#f8fafc; border:none; border-radius:16px; padding:14px 12px; text-align:left; cursor:pointer;">
                         <div style="font-size:20px;">🔄</div>
-                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Reorder Saved Routine</strong>
-                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">Load your past Skintic AI routines into cart</span>
+                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Reorder Saved Plan</strong>
+                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1-click refill from your past Skintic AI routines</span>
                     </button>
-                    
                 </div>
             </div>
 
             <!-- 5. Soft Editorial Why Skintic AI Card (No Dark Box, No Silicon2) -->
-            <!-- Independent Customer Product Request Banner (High Visibility) -->
-            <div onclick="openProductRequestModal()" style="background:#ffffff; border:1.5px dashed #a78bfa; border-radius:18px; padding:13px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 4px 14px rgba(109,40,217,0.06);">
-                <div>
-                    <div style="font-size:12.5px; font-weight:800; color:#4c1d95;">💬 Missing your favorite K-Beauty item?</div>
-                    <div style="font-size:11px; color:#64748b; margin-top:2px;">Tell us what to stock next &amp; get notified</div>
-                </div>
-                <span style="background:#f5f3ff; color:#6d28d9; font-size:11.5px; font-weight:800; padding:6px 11px; border-radius:999px; white-space:nowrap;">Request →</span>
-            </div>
-
-            <!-- 5. Soft Editorial Why Skintic AI Card (No StyleKorean.com) -->
             <div style="background:linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border:1px solid #ddd6fe; border-radius:22px; padding:18px 16px; margin-bottom:14px; font-size:12.5px; line-height:1.55;">
                 <div style="font-size:14.5px; font-weight:800; color:#4c1d95; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
-                <div style="color:#475569;">Powered by live global K-Beauty dermatological &amp; trend data. Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven bestseller per routine step</strong> so you never suffer from choice overload.</div>
+                <div style="color:#475569;">Powered by live global K-Beauty trend &amp; bestseller data (including <strong style="color:#0f172a;">StyleKorean.com</strong>). Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven icon per routine step</strong> so you never suffer from choice overload.</div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #ede9fe;">
+                    <button type="button" onclick="openProductRequestModal()" style="background:none; border:none; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; padding:0;">
+                        💬 Looking for a specific K-Beauty item? <u style="margin-left:3px;">Request it here →</u>
+                    </button>
+                </div>
             </div>
 
-            <!-- 6. Frequently Asked Questions -->
+            <!-- 6. Frequently Asked Questions (US Warehouses & No Silicon2) -->
             <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
                 <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:8px;">❓ Frequently Asked Questions</div>
                 <details class="demo-faq"><summary>1. Are my selfie photos saved on your server?</summary><p>Never. Your photo is analyzed in real time and permanently deleted right after generating your routine.</p></details>
@@ -339,12 +323,12 @@
             </div>
 
             <div class="partners">
-                <p class="partner-title">Curated K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
-                <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span><span>|</span><span>COSRX</span></div>
+                <p class="partner-title">Official K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
+                <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span></div>
             </div>
 
-            <!-- Translucent Glass Scroll Indicator (Works on Both PC & Mobile) -->
-            <div id="scroll-hint-arrow" onclick="scrollCurrentViewDown()" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(255,255,255,0.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(109,40,217,0.28); color:#6d28d9; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 14px rgba(109,40,217,0.14);">↓</div>
+            <!-- Floating Mobile Scroll Indicator -->
+            <div id="scroll-hint-arrow" onclick="window.scrollBy({top: 320, behavior: 'smooth'})" style="position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.78); color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 12px rgba(0,0,0,0.18);">↓</div>
         </div>
 
         <div id="view-report" class="page-view">
@@ -352,7 +336,7 @@
             
             <div class="report-header">
                 <div>
-                    <div class="report-title">Skintic AI<br>K-Beauty Skin Report</div>
+                    <div class="report-title">Skintic AI K-Beauty Skin Report</div>
                     <span class="target-tag" id="report-target-badge">Glass Skin Potential</span>
                 </div>
                 <div class="score-badge">68<span class="score-sub">Skin Score</span></div>
@@ -548,11 +532,7 @@
 
     <div id="modal-history" class="overlay-modal">
         <div class="modal-card">
-            <div style="position:relative; margin-bottom:6px;">
-                <button type="button" onclick="closeModals()" aria-label="Close" style="position:absolute; right:-4px; top:-6px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:800; color:#475569; cursor:pointer;">✕</button>
-                <h3 style="font-size:18px; font-weight:800; color:#0f172a;">📦 My Saved Routines</h3>
-            </div>
-
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">📦 My Routine & 1-Click Reorder</h3>
             <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Your saved K-Beauty routines & quick reorder history.</p>
             <div id="history-list-container"></div>
             <button type="button" class="btn-retake" onclick="closeModals()">Close</button>
@@ -639,16 +619,14 @@
                     document.getElementById('modal-camera').style.display = 'flex';
                     return;
                 } catch (err) {
-                    console.warn('In-app front camera unavailable:', err);
+                    console.warn('In-app camera fallback:', err);
                 }
             }
             const camInput = document.getElementById('direct-camera-input');
-            camInput.setAttribute('capture', 'user');
             camInput.value = '';
             camInput.click();
         }
-
-        
+            
         function captureLivePhoto() {
            try {
                 if (navigator.vibrate) navigator.vibrate(60);
@@ -796,7 +774,7 @@
                 const other = reported.filter(name => !detected.includes(name));
                 if (other.length) copy.push('We also considered your answers about ' +
                     other.map(name => name.toLowerCase()).join(', ') + '.');
-                    copy.push('Live AI metrics (Redness, Moisture & Pores) were combined with your profile.');
+                copy.push('This scan does not measure moisture or redness.');
             }
             let sku = advisorConcerns[focus] || 'cream';
             if ((profile.cautious || reported.includes('Redness')) && sku === 'pad') sku = 'centella';
@@ -960,23 +938,22 @@
             const group = input.closest('div');
             if (!group) return;
             group.querySelectorAll('.q-pill').forEach(span => {
-                span.style.background = '#ffffff';
+                span.style.background = '#fff';
                 span.style.borderColor = '#e2e8f0';
                 span.style.color = '#334155';
             });
             const active = input.nextElementSibling;
             if (!active) return;
             if (input.value === '0') {
-                active.style.background = '#f1f5f9';
-                active.style.borderColor = '#94a3b8';
-                active.style.color = '#475569';
+                active.style.background = '#475569';
+                active.style.borderColor = '#334155';
+                active.style.color = '#ffffff';
             } else {
-                active.style.background = 'linear-gradient(135deg, #f5f3ff 0%, #fce7f3 100%)';
-                active.style.borderColor = '#7c3aed';
-                active.style.color = '#5b21b6';
+                active.style.background = '#eef2ff';
+                active.style.borderColor = '#4f46e5';
+                active.style.color = '#4338ca';
             }
         }
-
 
         function submitTwelveStepQuiz() {
             const totals = { Dryness: 0, Oiliness: 0, Redness: 0, Pores: 0, Pigmentation: 0, Wrinkles: 0 };
@@ -1215,14 +1192,14 @@
             };
             
 
-            // [정식 오픈 전까지 이메일 발송 일시 정지 - 무료 200건 한도 보존]
-            // emailjs.send('service_3spn9dv', 'template_gr04v5s', templateParams)
-            //     .then(function(response) {
-            //         console.log('Skintic AI K-Beauty Skin Report Email Sent!', response.status);
-            //     }, function(error) {
-            //         console.log('Email Send Error:', error);
-            //     });
+            emailjs.send('service_3spn9dv', 'template_gr04v5s', templateParams)
+                .then(function(response) {
+                    console.log('Skintic AI K-Beauty Skin Report Email Sent!', response.status);
+                }, function(error) {
+                    console.log('Email Send Error:', error);
+                });
         }
+
 
         function unlockReport(withEmail) {
             if (withEmail) {
@@ -1242,16 +1219,12 @@
             document.getElementById('modal-email').style.display = 'flex';
         }
 
-        let isPureShopMode = false;
-
         function openCuratedShop() {
-            isPureShopMode = true;
             const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
             aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
             if (typeof syncProfileContact === 'function') syncProfileContact();
             if (typeof renderReport === 'function') renderReport();
         }
-
 
         
         function renderReport() {
@@ -1296,7 +1269,7 @@
                     banner.style.border = '1px solid #a7f3d0';
                     banner.style.color = '#065f46';
                     banner.onclick = null;
-                    banner.innerText = `✅ Saved to My Routine & sent to ${userEmail}`;
+                    banner.innerText = `✅ Report saved & sent to ${userEmail}`;
 
                     sendReportEmail(userEmail, prodName, advice);
                 } else {
@@ -1309,12 +1282,6 @@
             }
 
             switchView('report');
-
-            const analysisSection = document.querySelector('#view-report .metric-box, #view-report .analysis-card');
-            const scoreHeader = document.querySelector('#view-report .report-header');
-            if (analysisSection) analysisSection.style.display = isPureShopMode ? 'none' : 'block';
-            if (scoreHeader) scoreHeader.style.display = isPureShopMode ? 'none' : 'block';
-
             setTimeout(() => {
                 if (document.getElementById('bar-red')) document.getElementById('bar-red').style.width = `${aiResultMetrics.red ?? 0}%`;
                 if (document.getElementById('bar-blue')) document.getElementById('bar-blue').style.width = `${aiResultMetrics.blue ?? 0}%`;
@@ -1397,9 +1364,8 @@
             curY += 34;
             ctx.fillStyle = '#1e293b';
             ctx.font = '20px sans-serif';
-            
-           if (hasScore) {
-                ctx.fillText(`Overall Skin Score — ${currentScore}/100`, 40, curY); curY += 30;
+            if (hasScore) {
+                ctx.fillText(`Overall Skin Score — ${aiResultMetrics.score}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Redness intensity — ${aiResultMetrics.red ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Moisture balance — ${aiResultMetrics.blue ?? '—'}/100`, 40, curY); curY += 30;
                 ctx.fillText(`Visible pores index — ${aiResultMetrics.green ?? '—'}/100`, 40, curY);
@@ -1479,6 +1445,15 @@
             alert("📥 Your full Skintic AI Skin Report has been saved to your gallery!");
         }
 
+
+
+        function generateBeforeAfter() {
+            let day1Date = new Date().toLocaleDateString('en-US');
+            try { day1Date = localStorage.getItem('skintic_day1_date') || day1Date; } catch(e) {}
+            const todayDate = new Date().toLocaleDateString('en-US');
+            alert(`📸 [Before / After Tracker Ready]\n\n• Date Stamp: BEFORE (${day1Date}) vs AFTER (${todayDate})\n• Verified by: Skintic (skintic.ai)\n\n※ Submit a 2-week follow-up scan to unlock 20% OFF your next routine!`);
+        }
+
           function goToCheckout() {
             if (selectedCartItems && selectedCartItems.length > 0) {
                 proceedCartToCheckout();
@@ -1523,45 +1498,22 @@
         }
 
         function openHistory() {
-            const listEl = document.getElementById('history-list');
-            const modalEl = document.getElementById('modal-history');
-            if (!listEl || !modalEl) {
-                alert('Saved routines panel is loading. Please refresh and try again.');
-                return;
-            }
-            let records = [];
-            try { records = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
-
-            if (!records.length) {
-                listEl.innerHTML = `<div style="padding:20px; color:#64748b; font-size:13px;">No saved routines yet. Run an AI Scan or 30-Sec Quiz to save your first routine!</div>`;
+            let history = [];
+            try { history = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
+            const container = document.getElementById('history-list-container');
+            if (history.length === 0) {
+                container.innerHTML = `<p style="font-size:13px; color:#64748b; padding:20px 0;">No saved K-Beauty routines yet. Run an AI skin scan first!</p>`;
             } else {
-                listEl.innerHTML = records.map(r => `
+                container.innerHTML = history.map(item => `
                     <div class="history-item">
-                        <div style="font-size:11px; color:#64748b; font-weight:700;">${r.date || ''} • ${r.skinType || 'Personalized'}</div>
-                        <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:3px;">${r.product || 'Custom K-Beauty Routine'}</div>
-                        <button type="button" class="btn-reorder" onclick="loadRoutineToCart('${(r.product || '').replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button>
+                        <div style="font-size:11px; font-weight:800; color:#4f46e5;">${item.date}${item.profileSummary ? ' • ' + item.profileSummary : ''}</div>
+                        <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:2px;">${item.product}</div>
+                        <button type="button" class="btn-reorder" onclick="closeModals(); goToCheckout();">🔄 1-Click Reorder ($${item.price})</button>
                     </div>
                 `).join('');
             }
-            modalEl.style.display = 'flex';
+            document.getElementById('modal-history').style.display = 'flex';
         }
-
-
-        function loadRoutineToCart(productName) {
-            closeModals();
-            const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
-            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
-            if (typeof syncProfileContact === 'function') syncProfileContact();
-            if (typeof renderReport === 'function') renderReport();
-
-            const prodEl = document.getElementById('main-product-name');
-            if (prodEl && productName) prodEl.innerText = productName;
-            if (typeof renderRoutineCartUI === 'function') renderRoutineCartUI();
-            const heroChk = document.getElementById('chk-hero');
-            if (heroChk) heroChk.checked = true;
-            if (typeof recalcRoutineCart === 'function') recalcRoutineCart();
-        }
-
 
 
         function closeModals() { document.querySelectorAll('.overlay-modal').forEach(m => m.style.display = 'none'); }
@@ -1624,140 +1576,12 @@
                 }
             }, 300);
         }
-    function scrollCurrentViewDown() {
-          const box = document.querySelector('.phone-container');
-          if (box && box.scrollHeight > box.clientHeight + 20) {
-              box.scrollBy({ top: 320, behavior: 'smooth' });
-          } else {
-              window.scrollBy({ top: 320, behavior: 'smooth' });
-          }
-      }
-      function updateScrollHint() {
-          const hint = document.getElementById('scroll-hint-arrow');
-          if (!hint) return;
-          const box = document.querySelector('.phone-container');
-          const scrolled = Math.max(window.scrollY || 0, box ? box.scrollTop : 0);
-          const atBottom = (window.innerHeight + window.scrollY >= document.body.offsetHeight - 60) ||
-                           (box && box.scrollHeight > box.clientHeight + 20 && box.scrollTop + box.clientHeight >= box.scrollHeight - 60);
-          hint.style.display = (scrolled > 140 || atBottom) ? 'none' : 'flex';
-      }
-      window.addEventListener('scroll', updateScrollHint);
-      document.querySelector('.phone-container')?.addEventListener('scroll', updateScrollHint);
 
-      function openProductRequestModal() {
-          const modal = document.getElementById('modal-request-product');
-          if (modal) modal.style.display = 'flex';
-      }
-      async function submitProductRequest() {
-          const prod = (document.getElementById('req-product-name')?.value || '').trim();
-          const email = (document.getElementById('req-user-email')?.value || '').trim();
-          if (!prod || !email || !email.includes('@')) {
-              alert('Please enter both the K-Beauty product name and your email.');
-              return;
-          }
-          try {
-              await fetch('/api/save-lead', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                      email,
-                      name: localStorage.getItem('skintic_name') || 'Product Requester',
-                      recommendedProduct: `[CUSTOMER REQUEST] ${prod}`,
-                      source: 'product_request'
-                  })
-              });
-          } catch (e) {}
-          alert(`💜 Thank you! We received your request for "${prod}" and will email ${email} once it is added.`);
-          document.getElementById('req-product-name').value = '';
-          closeModals();
-      }
-
-                window.openHistory = function() {
-            let modalEl = document.getElementById('modal-history');
-            if (!modalEl) {
-                modalEl = document.createElement('div');
-                modalEl.id = 'modal-history';
-                modalEl.className = 'overlay-modal';
-                modalEl.innerHTML = `<div class="modal-card" style="position:relative;"><button type="button" onclick="closeModals()" style="position:absolute;right:14px;top:14px;background:#f1f5f9;border:none;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button><h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">📦 My Saved Routines</h3><div id="history-list" style="max-height:300px;overflow-y:auto;"></div></div>`;
-                document.body.appendChild(modalEl);
-            }
-            const listEl = document.getElementById('history-list');
-            let records = [];
-            try { records = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
-            listEl.innerHTML = !records.length
-                ? `<div style="padding:20px;color:#64748b;font-size:13px;">No saved routines yet. Run an AI Scan or 30-Sec Quiz to save your first routine!</div>`
-                : records.map(r => `<div class="history-item"><div style="font-size:11px;color:#64748b;font-weight:700;">${r.date || ''} • ${r.skinType || 'Personalized'}</div><div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:3px;">${r.product || ''}</div><button type="button" class="btn-reorder" onclick="loadRoutineToCart('${(r.product || '').replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button></div>`).join('');
-            modalEl.style.display = 'flex';
-        };
-
-        window.openCuratedShop = function() {
-            const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
-            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
-            if (typeof syncProfileContact === 'function') syncProfileContact();
-            if (typeof renderReport === 'function') renderReport();
-            document.querySelectorAll('#view-report .score-badge, #view-report .metrics-wrap, #view-report .metric-row, #view-report .ai-advice').forEach(el => {
-                el.style.display = 'none';
-            });
-        };
-
-        window.savePrescriptionImage = function() {
-            try {
-                let canvas = document.getElementById('export-canvas');
-                if (!canvas) {
-                    canvas = document.createElement('canvas');
-                    canvas.id = 'export-canvas';
-                    canvas.style.display = 'none';
-                    document.body.appendChild(canvas);
-                }
-                canvas.width = 720;
-                canvas.height = 960;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, 720, 960);
-                ctx.fillStyle = '#6d28d9';
-                ctx.fillRect(0, 0, 720, 140);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 30px sans-serif';
-                ctx.fillText('Skintic AI — K-Beauty Skin Report', 40, 68);
-                ctx.font = '18px sans-serif';
-                ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), 40, 108);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 22px sans-serif';
-                const prodName = document.getElementById('main-product-name')?.innerText || 'Curated K-Beauty Routine';
-                ctx.fillText('Recommended Hero: ' + prodName, 40, 210);
-
-                ctx.font = '18px sans-serif';
-                ctx.fillStyle = '#334155';
-                const scoreText = aiResultMetrics.score != null ? `Overall Skin Score: ${aiResultMetrics.score}/100` : 'Assessment Mode: 30-Second Skin Quiz';
-                ctx.fillText(scoreText, 40, 255);
-
-                const link = document.createElement('a');
-                link.download = 'Skintic-AI-Skin-Report.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            } catch (err) {
-                alert('Report download error: ' + err.message);
-            }
-        };
+            window.addEventListener('scroll', () => {
+            const hint = document.getElementById('scroll-hint-arrow');
+            if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
+        });
 
     </script>
-         <div id="modal-request-product" class="overlay-modal">
-            <div class="modal-card" style="position:relative;">
-                <button type="button" onclick="closeModals()" style="position:absolute; right:14px; top:14px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; color:#475569; cursor:pointer;">✕</button>
-                <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">💬 Request a K-Beauty Product</h3>
-                <p style="font-size:12.5px; color:#475569; margin-bottom:14px; line-height:1.45;">Don't know the exact product name? No problem — describe your skin concern or routine goal in your own words!</p>
-                <div class="form-group" style="text-align:left;">
-                    <label>Product Name or Skin Need (In your own words) *</label>
-                    <textarea id="req-product-name" rows="3" placeholder="e.g., Round Lab Sunscreen OR 'My cheeks get red and dry easily, looking for a gentle Korean calming serum.'" style="width:100%; padding:11px 12px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13px; font-family:inherit; resize:none;"></textarea>
-                </div>
-                <div class="form-group" style="text-align:left;">
-                    <label>Your Email (for restock &amp; match alert) *</label>
-                    <input type="email" id="req-user-email" placeholder="you@example.com">
-                </div>
-                <button type="button" class="btn-primary" onclick="submitProductRequest()">Submit Request</button>
-            </div>
-        </div>
-
 </body>
 </html>
