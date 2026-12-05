@@ -450,7 +450,6 @@
             </div>
 
              <div id="paypal-button-container" style="margin-top:12px;"></div>
-            <button type="button" class="btn-retake" style="margin-top:8px;" onclick="completePayment()">🧪 (테스트용) 결제 완료 화면 미리보기</button>
         </div>
         
                
@@ -1523,60 +1522,86 @@
 
       
         // PayPal 실제 결제창 렌더링 (3단계 진입 시 자동 실행)
-        function renderPayPalButton() {
-            const container = document.getElementById('paypal-button-container');
-            container.innerHTML = '<p style="font-size:12px; color:#64748b;">Loading PayPal Secure Checkout...</p>';
-            let attempts = 0;
-            const checkPaypal = setInterval(() => {
-                attempts++;
-                if (typeof paypal !== 'undefined') {
-                    clearInterval(checkPaypal);
-                    container.innerHTML = '';
-                    paypal.Buttons({
-                        createOrder: function(data, actions) {
-                            return actions.order.create({
-                                purchase_units: [{ amount: { value: totalPrice.toFixed(2) } }]
-                            });
-                        },
-                        
-                        onApprove: function(data, actions) {
-                            return actions.order.capture().then(function(details) {
-                                alert('Payment Approved! Thank you, ' + details.payer.name.given_name);
 
-                                // ▼ Supabase 중앙 DB에 주문 내역 자동 전송 ▼
-                                const shipEmail = document.getElementById('ship-email')?.value || userEmail || '';
-                                const shipName = document.getElementById('ship-name')?.value || (details.payer?.name?.given_name || '');
-                                const shipCountry = document.getElementById('ship-country')?.value || '';
-                                const shipAddr = document.getElementById('ship-address')?.value || '';
-                                const profile = aiResultMetrics.profile || readAdvisorProfile();
+function renderPayPalButton() {
+    const container = document.getElementById('paypal-button-container');
+    container.innerHTML = '<p style="font-size:12px; color:#64748b;">Loading PayPal Secure Checkout...</p>';
+    let attempts = 0;
+    const checkPaypal = setInterval(() => {
+        attempts++;
+        if (typeof paypal !== 'undefined') {
+            clearInterval(checkPaypal);
+            container.innerHTML = '';
+            paypal.Buttons({
 
-                                if (shipEmail) {
-                                    syncLeadToSupabase({
-                                        event_type: 'order',
-                                        name: shipName,
-                                        email: shipEmail,
-                                        gender: profile.gender || null,
-                                        age_group: profile.ageGroup || null,
-                                        skin_tone: profile.skinTone || null,
-                                        skin_score: aiResultMetrics.score ?? null,
-                                        country: shipCountry,
-                                        shipping_address: { address: shipAddr, country: shipCountry },
-                                        recommended_product: currentProductName,
-                                        total_usd: totalPrice,
-                                        order_details: { paypal_order_id: data.orderID, addon_added: isAddonAdded, status: 'COMPLETED' }
-                                    });
+                // [변경 1] 결제창을 열기 전에 배송지를 검사합니다.
+                // 입력이 없으면 결제창이 열리지 않습니다.
+                onClick: function(data, actions) {
+                    const name = (document.getElementById('ship-name')?.value || '').trim();
+                    const addr = (document.getElementById('ship-address')?.value || '').trim();
+                    if (!name || !addr) {
+                        alert("Please enter your full name and shipping address for global delivery.");
+                        return actions.reject();
+                    }
+                    return actions.resolve();
+                },
+
+                createOrder: function(data, actions) {
+                    return actions.order.create({
+                        purchase_units: [{ amount: { value: totalPrice.toFixed(2) } }]
+                    });
+                },
+
+                onApprove: function(data, actions) {
+                    return actions.order.capture().then(function(details) {
+                        const payerName = details.payer?.name?.given_name || '';
+                        alert('Payment Approved! Thank you, ' + payerName);
+
+                        // [변경 2] 정의되지 않았던 변수 대신, 장바구니 정보를 사용합니다.
+                        const shipEmail = (document.getElementById('ship-email')?.value || userEmail || '').trim();
+                        const shipName = (document.getElementById('ship-name')?.value || payerName).trim();
+                        const shipCountry = document.getElementById('ship-country')?.value || '';
+                        const shipAddr = (document.getElementById('ship-address')?.value || '').trim();
+                        const profile = aiResultMetrics.profile || readAdvisorProfile();
+                        const shipProducts = selectedCartItems.map(it => it.name).join(' + ');
+
+                        if (shipEmail) {
+                            syncLeadToSupabase({
+                                event_type: 'order',
+                                name: shipName,
+                                email: shipEmail,
+                                gender: profile.gender || null,
+                                age_group: profile.ageGroup || null,
+                                skin_tone: profile.skinTone || null,
+                                skin_score: aiResultMetrics.score ?? null,
+                                country: shipCountry,
+                                shipping_address: { address: shipAddr, country: shipCountry },
+                                recommended_product: shipProducts,
+                                total_usd: totalPrice,
+                                order_details: {
+                                    paypal_order_id: data.orderID,
+                                    items: selectedCartItems,
+                                    status: 'COMPLETED'
                                 }
-                                completePayment();
                             });
                         }
-                    }).render('#paypal-button-container');
-                } else if (attempts > 20) {
-                    clearInterval(checkPaypal);
-                    container.innerHTML = '<p style="font-size:12px; color:#ef4444;">PayPal SDK failed to load. Please check Client ID.</p>';
-                }
-            }, 300);
-        }
 
+                        completePayment();
+                    });
+                }
+
+            }).render('#paypal-button-container');
+        } else if (attempts > 20) {
+            clearInterval(checkPaypal);
+            container.innerHTML = '<p style="font-size:12px; color:#ef4444;">PayPal SDK failed to load. Please check Client ID.</p>';
+        }
+    }, 300);
+}
+
+
+
+
+        
             window.addEventListener('scroll', () => {
             const hint = document.getElementById('scroll-hint-arrow');
             if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
