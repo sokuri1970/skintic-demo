@@ -180,6 +180,7 @@
 
         <div id="view-home" class="page-view active-view">
             <!-- 1. Clean Editorial Hero (No Heavy Box) -->
+            
             <div style="text-align:center; padding: 10px 6px 18px;">
                 <span style="display:inline-block; background:#ede9fe; color:#5b21b6; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.02em; margin-bottom:10px;">⚡ 30-SECOND AI SKIN SCAN · FREE · NO SIGN-UP</span>
                 <h1 style="font-size:25px; font-weight:800; color:#0f172a; line-height:1.2; letter-spacing:-0.03em; margin-bottom:8px;">Find Your Perfect<br><span style="color:#6d28d9;">K-Beauty Skincare Routine</span></h1>
@@ -270,11 +271,12 @@
                     </div>
                     
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        <div style="font-size:24px; margin-bottom:6px;">👩🏻</div>
+                        <div style="width:34px; height:34px; margin:0 auto 6px; border-radius:50%; background:linear-gradient(135deg,#fde68a,#fca5a5); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 2px 8px rgba(109,40,217,0.12);">👩🏼</div>
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
                     </div>
+
                     
                     <div onclick="openQuizModal()" style="background:#f5f3ff; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
                         <div style="font-size:24px; margin-bottom:6px;">📝</div>
@@ -543,7 +545,7 @@
         <div class="modal-card">
             <div style="position:relative; margin-bottom:6px;">
                 <button type="button" onclick="closeModals()" aria-label="Close" style="position:absolute; right:-4px; top:-6px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:800; color:#475569; cursor:pointer;">✕</button>
-                <h3 style="font-size:18px; font-weight:800; color:#0f172a;">📦 My Routine &amp; 1-Click Reorder</h3>
+                <h3 style="font-size:18px; font-weight:800; color:#0f172a;">📦 My Saved Routines</h3>
             </div>
 
             <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Your saved K-Beauty routines & quick reorder history.</p>
@@ -621,6 +623,13 @@
 
         async function triggerDirectCamera() {
             if (!checkScanLimit()) return;
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (isMobile) {
+                const camInput = document.getElementById('direct-camera-input');
+                camInput.value = '';
+                camInput.click();
+                return;
+            }
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                 try {
                     activeVideoStream = await navigator.mediaDevices.getUserMedia({
@@ -632,14 +641,15 @@
                     document.getElementById('modal-camera').style.display = 'flex';
                     return;
                 } catch (err) {
-                    console.warn('In-app camera fallback:', err);
+                    console.warn('PC webcam unavailable, opening photo picker:', err);
                 }
             }
-            const camInput = document.getElementById('direct-camera-input');
+            const camInput = document.getElementById('camera-input');
             camInput.value = '';
             camInput.click();
         }
-            
+
+        
         function captureLivePhoto() {
            try {
                 if (navigator.vibrate) navigator.vibrate(60);
@@ -1503,22 +1513,39 @@
         }
 
         function openHistory() {
-            let history = [];
-            try { history = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
-            const container = document.getElementById('history-list-container');
-            if (history.length === 0) {
-                container.innerHTML = `<p style="font-size:13px; color:#64748b; padding:20px 0;">No saved K-Beauty routines yet. Run an AI skin scan first!</p>`;
+            const listEl = document.getElementById('history-list');
+            let records = [];
+            try { records = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
+
+            if (!records.length) {
+                listEl.innerHTML = `<div style="padding:20px; color:#64748b; font-size:13px;">No saved routines yet. Run a quick AI Scan or 30-Sec Quiz to save your first routine!</div>`;
             } else {
-                container.innerHTML = history.map(item => `
+                listEl.innerHTML = records.map(r => `
                     <div class="history-item">
-                        <div style="font-size:11px; font-weight:800; color:#4f46e5;">${item.date}${item.profileSummary ? ' • ' + item.profileSummary : ''}</div>
-                        <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:2px;">${item.product}</div>
-                        <button type="button" class="btn-reorder" onclick="closeModals(); goToCheckout();">🔄 1-Click Reorder ($${item.price})</button>
+                        <div style="font-size:11px; color:#64748b; font-weight:700;">${r.date} • ${r.skinType || 'Personalized'}</div>
+                        <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:3px;">${r.product}</div>
+                        <button type="button" class="btn-reorder" onclick="loadRoutineToCart('${r.product.replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button>
                     </div>
                 `).join('');
             }
             document.getElementById('modal-history').style.display = 'flex';
         }
+
+        function loadRoutineToCart(productName) {
+            closeModals();
+            const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
+            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
+            if (typeof syncProfileContact === 'function') syncProfileContact();
+            if (typeof renderReport === 'function') renderReport();
+
+            const prodEl = document.getElementById('main-product-name');
+            if (prodEl && productName) prodEl.innerText = productName;
+            if (typeof renderRoutineCartUI === 'function') renderRoutineCartUI();
+            const heroChk = document.getElementById('chk-hero');
+            if (heroChk) heroChk.checked = true;
+            if (typeof recalcRoutineCart === 'function') recalcRoutineCart();
+        }
+
 
 
         function closeModals() { document.querySelectorAll('.overlay-modal').forEach(m => m.style.display = 'none'); }
@@ -1629,25 +1656,23 @@
           closeModals();
       }
         
-            
     </script>
-
-      <div id="modal-request-product" class="overlay-modal">
-          <div class="modal-card" style="position:relative;">
-              <button type="button" onclick="closeModals()" style="position:absolute; right:14px; top:14px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; color:#475569; cursor:pointer;">✕</button>
-              <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">💬 Request a K-Beauty Product</h3>
-              <p style="font-size:12.5px; color:#475569; margin-bottom:14px; line-height:1.45;">Tell us which Korean skincare product you want us to carry. We'll email you as soon as it's added!</p>
-              <div class="form-group" style="text-align:left;">
-                  <label>Brand &amp; Product Name *</label>
-                  <input type="text" id="req-product-name" placeholder="e.g., Round Lab Birch Juice Sunscreen">
-              </div>
-              <div class="form-group" style="text-align:left;">
-                  <label>Your Email (for restock alert) *</label>
-                  <input type="email" id="req-user-email" placeholder="you@example.com">
-              </div>
-              <button type="button" class="btn-primary" onclick="submitProductRequest()">Submit Request</button>
-          </div>
-      </div>
+         <div id="modal-request-product" class="overlay-modal">
+            <div class="modal-card" style="position:relative;">
+                <button type="button" onclick="closeModals()" style="position:absolute; right:14px; top:14px; background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; color:#475569; cursor:pointer;">✕</button>
+                <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">💬 Request a K-Beauty Product</h3>
+                <p style="font-size:12.5px; color:#475569; margin-bottom:14px; line-height:1.45;">Don't know the exact product name? No problem — describe your skin concern or routine goal in your own words!</p>
+                <div class="form-group" style="text-align:left;">
+                    <label>Product Name or Skin Need (In your own words) *</label>
+                    <textarea id="req-product-name" rows="3" placeholder="e.g., Round Lab Sunscreen OR 'My cheeks get red and dry easily, looking for a gentle Korean calming serum.'" style="width:100%; padding:11px 12px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13px; font-family:inherit; resize:none;"></textarea>
+                </div>
+                <div class="form-group" style="text-align:left;">
+                    <label>Your Email (for restock &amp; match alert) *</label>
+                    <input type="email" id="req-user-email" placeholder="you@example.com">
+                </div>
+                <button type="button" class="btn-primary" onclick="submitProductRequest()">Submit Request</button>
+            </div>
+        </div>
 
 </body>
 </html>
