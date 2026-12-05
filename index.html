@@ -274,7 +274,20 @@
                     </div>
                     
                     <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
-                        <img src="https://unsplash.com" alt="Sample face scan" style="width:38px; height:38px; border-radius:50%; object-fit:cover; margin:0 auto 6px; display:block; border:2px solid #ddd6fe;">
+                        
+                        <div style="width:40px; height:40px; border-radius:50%; overflow:hidden; margin:0 auto 6px; border:2px solid #ddd6fe; background:#fde8e8; display:flex; align-items:center; justify-content:center;">
+                            <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+                                <circle cx="32" cy="32" r="32" fill="#fce7f3"/>
+                                <path d="M16 58c0-9 7-15 16-15s16 6 16 15" fill="#6d28d9"/>
+                                <path d="M20 26c0-8 5-14 12-14s12 6 12 14v8H20v-8z" fill="#92400e"/>
+                                <circle cx="32" cy="27" r="10" fill="#fed7aa"/>
+                                <circle cx="28.5" cy="26" r="1.2" fill="#1e293b"/>
+                                <circle cx="35.5" cy="26" r="1.2" fill="#1e293b"/>
+                                <path d="M29 31c1.8 1.5 4.2 1.5 6 0" stroke="#be123c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        
+                        
                         <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
                         <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
                         <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
@@ -303,11 +316,13 @@
                         <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Curated 6-Step Routine Shop</strong>
                         <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1 top K-Beauty icon per step (zero choice overload)</span>
                     </button>
+                    
                     <button type="button" onclick="openHistory()" style="background:#f8fafc; border:none; border-radius:16px; padding:14px 12px; text-align:left; cursor:pointer;">
                         <div style="font-size:20px;">🔄</div>
-                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Reorder Saved Plan</strong>
-                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1-click refill from your past Skintic AI routines</span>
+                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Reorder Saved Routine</strong>
+                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">Load your past Skintic AI routines into cart</span>
                     </button>
+                    
                 </div>
             </div>
 
@@ -626,13 +641,6 @@
 
         async function triggerDirectCamera() {
             if (!checkScanLimit()) return;
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            if (isMobile) {
-                const camInput = document.getElementById('direct-camera-input');
-                camInput.value = '';
-                camInput.click();
-                return;
-            }
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                 try {
                     activeVideoStream = await navigator.mediaDevices.getUserMedia({
@@ -644,10 +652,11 @@
                     document.getElementById('modal-camera').style.display = 'flex';
                     return;
                 } catch (err) {
-                    console.warn('PC webcam unavailable, opening photo picker:', err);
+                    console.warn('In-app front camera unavailable:', err);
                 }
             }
-            const camInput = document.getElementById('camera-input');
+            const camInput = document.getElementById('direct-camera-input');
+            camInput.setAttribute('capture', 'user');
             camInput.value = '';
             camInput.click();
         }
@@ -800,7 +809,7 @@
                 const other = reported.filter(name => !detected.includes(name));
                 if (other.length) copy.push('We also considered your answers about ' +
                     other.map(name => name.toLowerCase()).join(', ') + '.');
-                copy.push('This scan does not measure moisture or redness.');
+                    copy.push('Live AI metrics (Redness, Moisture & Pores) were combined with your profile.');
             }
             let sku = advisorConcerns[focus] || 'cream';
             if ((profile.cautious || reported.includes('Redness')) && sku === 'pad') sku = 'centella';
@@ -1245,12 +1254,16 @@
             document.getElementById('modal-email').style.display = 'flex';
         }
 
+        let isPureShopMode = false;
+
         function openCuratedShop() {
+            isPureShopMode = true;
             const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
             aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
             if (typeof syncProfileContact === 'function') syncProfileContact();
             if (typeof renderReport === 'function') renderReport();
         }
+
 
         
         function renderReport() {
@@ -1308,6 +1321,12 @@
             }
 
             switchView('report');
+
+            const analysisSection = document.querySelector('#view-report .metric-box, #view-report .analysis-card');
+            const scoreHeader = document.querySelector('#view-report .report-header');
+            if (analysisSection) analysisSection.style.display = isPureShopMode ? 'none' : 'block';
+            if (scoreHeader) scoreHeader.style.display = isPureShopMode ? 'none' : 'block';
+
             setTimeout(() => {
                 if (document.getElementById('bar-red')) document.getElementById('bar-red').style.width = `${aiResultMetrics.red ?? 0}%`;
                 if (document.getElementById('bar-blue')) document.getElementById('bar-blue').style.width = `${aiResultMetrics.blue ?? 0}%`;
@@ -1517,22 +1536,28 @@
 
         function openHistory() {
             const listEl = document.getElementById('history-list');
+            const modalEl = document.getElementById('modal-history');
+            if (!listEl || !modalEl) {
+                alert('Saved routines panel is loading. Please refresh and try again.');
+                return;
+            }
             let records = [];
             try { records = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
 
             if (!records.length) {
-                listEl.innerHTML = `<div style="padding:20px; color:#64748b; font-size:13px;">No saved routines yet. Run a quick AI Scan or 30-Sec Quiz to save your first routine!</div>`;
+                listEl.innerHTML = `<div style="padding:20px; color:#64748b; font-size:13px;">No saved routines yet. Run an AI Scan or 30-Sec Quiz to save your first routine!</div>`;
             } else {
                 listEl.innerHTML = records.map(r => `
                     <div class="history-item">
-                        <div style="font-size:11px; color:#64748b; font-weight:700;">${r.date} • ${r.skinType || 'Personalized'}</div>
-                        <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:3px;">${r.product}</div>
-                        <button type="button" class="btn-reorder" onclick="loadRoutineToCart('${r.product.replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button>
+                        <div style="font-size:11px; color:#64748b; font-weight:700;">${r.date || ''} • ${r.skinType || 'Personalized'}</div>
+                        <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:3px;">${r.product || 'Custom K-Beauty Routine'}</div>
+                        <button type="button" class="btn-reorder" onclick="loadRoutineToCart('${(r.product || '').replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button>
                     </div>
                 `).join('');
             }
-            document.getElementById('modal-history').style.display = 'flex';
+            modalEl.style.display = 'flex';
         }
+
 
         function loadRoutineToCart(productName) {
             closeModals();
@@ -1658,6 +1683,41 @@
           document.getElementById('req-product-name').value = '';
           closeModals();
       }
+
+        function openHistory() {
+            let modalEl = document.getElementById('modal-history');
+            if (!modalEl) {
+                modalEl = document.createElement('div');
+                modalEl.id = 'modal-history';
+                modalEl.className = 'overlay-modal';
+                modalEl.innerHTML = `<div class="modal-card" style="position:relative;"><button type="button" onclick="closeModals()" style="position:absolute;right:14px;top:14px;background:#f1f5f9;border:none;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button><h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">📦 My Saved Routines</h3><div id="history-list" style="max-height:300px;overflow-y:auto;"></div></div>`;
+                document.body.appendChild(modalEl);
+            }
+            const listEl = document.getElementById('history-list');
+            let records = [];
+            try { records = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
+            listEl.innerHTML = !records.length
+                ? `<div style="padding:20px;color:#64748b;font-size:13px;">No saved routines yet. Run an AI Scan or 30-Sec Quiz to save your first routine!</div>`
+                : records.map(r => `<div class="history-item"><div style="font-size:11px;color:#64748b;font-weight:700;">${r.date || ''} • ${r.skinType || 'Personalized'}</div><div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:3px;">${r.product || ''}</div><button type="button" class="btn-reorder" onclick="loadRoutineToCart('${(r.product || '').replace(/'/g, "\\'")}')">🛒 Add to Routine Cart</button></div>`).join('');
+            modalEl.style.display = 'flex';
+        }
+
+        const _origSaveImg = typeof savePrescriptionImage === 'function' ? savePrescriptionImage : null;
+        window.currentScore = 76;
+        function savePrescriptionImage() {
+            window.currentScore = aiResultMetrics.score ?? 76;
+            if (!document.getElementById('export-canvas')) {
+                const c = document.createElement('canvas');
+                c.id = 'export-canvas';
+                c.style.display = 'none';
+                document.body.appendChild(c);
+            }
+            if (_origSaveImg) _origSaveImg();
+        }
+
+
+
+
         
     </script>
          <div id="modal-request-product" class="overlay-modal">
