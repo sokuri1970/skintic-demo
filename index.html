@@ -13,7 +13,13 @@
         header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; background: #fff; position: sticky; top: 0; z-index: 99; }
         .header-left { display: flex; align-items: center; gap: 10px; }
         .btn-back { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; width: 32px; height: 32px; display: none; justify-content: center; align-items: center; font-size: 16px; font-weight: 800; color: #334155; cursor: pointer; }
-        .logo { font-size: 24px; font-weight: 900; background: linear-gradient(135deg, #ec4899 0%, #4f46e5 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; cursor: pointer; }
+        .logo { 
+            font-size: 24px; 
+            font-weight: 900; 
+            background: linear-gradient(135deg, #ec4899 0%, #4f46e5 100%);
+            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; 
+            cursor: pointer; }
         .header-right { display: flex; align-items: center; gap: 10px; }
         .lang-select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; color: #475569; background: #f8fafc; cursor: pointer; }
         .btn-history { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #6d28d9; cursor: pointer; }
@@ -133,17 +139,6 @@
         details.demo-faq p { color: #475569; margin-top: 5px; line-height: 1.45; }
     </style>
     
-<script>
-    (function() {
-            var pDomain = "paypal" + ".com";
-            var pClientId = "BAABCWQEme-XldkNENRRMz2-TL2TT_ZvbPXtRoLpGX5tLsCZOOCZesVbuFcG1Jtk0xIhl_dyakirUysWDk";
-            var s = document.createElement('script');
-            s.src = "https://www." + pDomain + "/sdk/js?client-id=" + pClientId + "&currency=USD&intent=capture";
-            s.async = true;
-            document.head.appendChild(s);
-        })();      
-</script>
-
     <script>
         (function() {
             var eDomain = "jsdelivr" + ".net";
@@ -378,7 +373,7 @@
                 <!-- 1. Hero Product (기본 체크) -->
                 <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f5f3ff; border:2px solid #7c3aed; border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer;">
                     <div style="display:flex; align-items:center; gap:12px;">
-                        <input type="checkbox" id="chk-hero" checked onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
+                        <input type="checkbox" id="chk-hero" data-product-id="skin1004-centella-ampoule" checked onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
                         <div>
                             <span style="display:inline-block; background:#6d28d9; color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-bottom:4px;">HERO MATCH</span>
                             <div id="main-product-name" style="font-size:14.5px; font-weight:800; color:#0f172a;">SKIN1004 Madagascar Centella Ampoule</div>
@@ -391,7 +386,7 @@
                 <!-- 2. Recommended Option (1개만 제시 - 선택 장애 방지) -->
                 <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:20px; cursor:pointer;">
                     <div style="display:flex; align-items:center; gap:12px;">
-                        <input type="checkbox" id="chk-option" onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
+                        <input type="checkbox" id="chk-option" data-product-id="anua-heartleaf-toner" onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
                         <div>
                             <span style="display:inline-block; background:#e2e8f0; color:#334155; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-bottom:4px;">RECOMMENDED OPTION</span>
                             <div id="option-product-name" style="font-size:14px; font-weight:700; color:#0f172a;">Anua Heartleaf 77% Soothing Toner</div>
