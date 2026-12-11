@@ -1,5 +1,5 @@
 const { CURRENCY, normalizeOrderItems } = require('./paypal-catalog');
-const { accessToken, paypalFetch } = require('./paypal-server');
+const { accessToken, paypalFetch, CHECKOUT_ENABLED } = require('./paypal-server');
 
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -12,6 +12,10 @@ module.exports = async function handler(req, res) {
     const priced = normalizeOrderItems(body.items);
     if (!priced.ok) {
         return res.status(400).json({ error: priced.error });
+    }
+
+    if (!CHECKOUT_ENABLED) {
+        return res.status(503).json({ code: 'CHECKOUT_DISABLED', error: 'PayPal checkout is disabled.' });
     }
 
     try {

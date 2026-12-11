@@ -441,11 +441,12 @@
             <div class="form-group"><label>Street Address, City, Zip Code *</label><input type="text" id="ship-address" placeholder="123 Main St, Apt 4B, New York, NY 10001"></div>
 
             <div class="order-summary">
-                <div class="summary-row"><span id="summary-item-name">SKIN1004 Centella Ampoule</span><span id="summary-item-price">$22.00</span></div>
+                <div class="summary-row"><span id="summary-item-name">SKIN1004 Centella Ampoule</span><span id="summary-item-price">—</span></div>
                 <div class="summary-row"><span>Global Express Shipping (Silicon2)</span><span style="color:#059669; font-weight:700;">FREE</span></div>
-                <div class="summary-total"><span>Total Amount</span><span id="summary-total-price">$22.00</span></div>
+                <div class="summary-total"><span>Total Amount</span><span id="summary-total-price">—</span></div>
             </div>
 
+             <p id="checkout-status" role="status" style="font-size:12px; color:#475569;"></p>
              <div id="paypal-button-container" style="margin-top:12px;"></div>
         </div>
         
@@ -454,13 +455,12 @@
             <div class="confirm-box">
                 <div class="confirm-icon">✅</div>
                 <h2 style="font-size:22px; font-weight:800;">Order Confirmed!</h2>
-                <p style="font-size:13px; color:#64748b; margin-top:6px;">Your order has been automatically transmitted to Silicon2 Global Fulfillment Center.</p>
-                <div class="order-num" id="display-order-num">#SKT-2026-8841</div>
+                <p style="font-size:13px; color:#64748b; margin-top:6px;">Your payment was confirmed and your order was saved.</p>
+                <div class="order-num" id="display-order-num"></div>
 
                 <div class="revisit-guide">
                     <strong>📌  How to easily revisit Skintic on your phone:</strong><br>
-                            1. Your order receipt & tracking updates have been sent to your email.<br>
-                            2. Tap 'Add to Home Screen' in your browser menu for quick 1-second reorders anytime!
+                            Tap 'Add to Home Screen' in your browser menu for quick 1-second reorders anytime!
                  </div>
 
                 <button type="button" class="btn-primary" onclick="goHome()">Back to Home</button>
@@ -1098,17 +1098,7 @@
             if (shipNameEl && savedName && !shipNameEl.value) shipNameEl.value = savedName;
             if (shipEmailEl && savedEmail && !shipEmailEl.value) shipEmailEl.value = savedEmail;
 
-            const itemNames = selectedCartItems.map(it => it.name).join(' + ');
-            const nameEl = document.getElementById('summary-item-name');
-            const priceEl = document.getElementById('summary-item-price');
-            const totalEl = document.getElementById('summary-total-price');
-
-            if (nameEl) nameEl.innerText = itemNames;
-            if (priceEl) priceEl.innerText = `$${totalPrice.toFixed(2)}`;
-            if (totalEl) totalEl.innerText = `$${totalPrice.toFixed(2)}`;
-
-            switchView('checkout');
-            if (typeof renderPayPalButton === 'function') renderPayPalButton();
+            openCheckout(selectedCartItems);
         }
 
         
@@ -1460,21 +1450,22 @@
             if (document.getElementById('ship-name') && savedName) document.getElementById('ship-name').value = savedName;
             if (document.getElementById('ship-email') && savedEmail) document.getElementById('ship-email').value = savedEmail;
 
-            const prodName = document.getElementById('main-product-name')?.innerText || 'K-Beauty Routine';
-            if (document.getElementById('summary-item-name')) document.getElementById('summary-item-name').innerText = prodName;
-            if (document.getElementById('summary-item-price')) document.getElementById('summary-item-price').innerText = `$${totalPrice.toFixed(2)}`;
-            if (document.getElementById('summary-total-price')) document.getElementById('summary-total-price').innerText = `$${totalPrice.toFixed(2)}`;
-
-            switchView('checkout');
-            if (typeof renderPayPalButton === 'function') renderPayPalButton();
+            const name = (document.getElementById('main-product-name')?.innerText || '').trim();
+            openCheckout(name ? [{ name }] : []);
         }
 
-        function completePayment() {
-            const name = document.getElementById('ship-name').value.trim();
-            const addr = document.getElementById('ship-address').value.trim();
-            if (!name || !addr) { alert("Please enter your full name and shipping address for global delivery."); return; }
-            const orderId = `SKT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-            document.getElementById('display-order-num').innerText = `#${orderId}`;
+        function openCheckout(items) {
+            if (!checkoutAttempt) {
+                checkoutItems = items.map(({ name }) => ({ name }));
+                document.getElementById('summary-item-name').textContent = checkoutItems.map(item => item.name).join(' + ');
+                showCheckoutAmount(null);
+            }
+            switchView('checkout');
+            renderPayPalButton();
+        }
+
+        function completePayment(recordId) {
+            document.getElementById('display-order-num').textContent = `#${recordId}`;
             switchView('complete');
         }
 
@@ -1518,87 +1509,253 @@
 
 
       
-        // PayPal 실제 결제창 렌더링 (3단계 진입 시 자동 실행)
+        const PENDING_CHECKOUT_KEY = 'skintic_pending_paypal_order';
+        const PAYPAL_ORDER_ID = /^[A-Z0-9]{10,20}$/;
+        const USD_AMOUNT = /^\d{1,6}\.\d{2}$/;
+        let checkoutItems = [];
+        let checkoutSetup;
+        let checkoutAttempt = null;
 
-function renderPayPalButton() {
-    const container = document.getElementById('paypal-button-container');
-    container.innerHTML = '<p style="font-size:12px; color:#64748b;">Loading PayPal Secure Checkout...</p>';
-    let attempts = 0;
-    const checkPaypal = setInterval(() => {
-        attempts++;
-        if (typeof paypal !== 'undefined') {
-            clearInterval(checkPaypal);
-            container.innerHTML = '';
-            paypal.Buttons({
+        function setCheckoutStatus(message) {
+            document.getElementById('checkout-status').textContent = message;
+        }
 
-                // [변경 1] 결제창을 열기 전에 배송지를 검사합니다.
-                // 입력이 없으면 결제창이 열리지 않습니다.
-                onClick: function(data, actions) {
-                    const name = (document.getElementById('ship-name')?.value || '').trim();
-                    const addr = (document.getElementById('ship-address')?.value || '').trim();
-                    if (!name || !addr) {
-                        alert("Please enter your full name and shipping address for global delivery.");
-                        return actions.reject();
-                    }
-                    return actions.resolve();
-                },
+        function showCheckoutAmount(amount) {
+            const label = amount === null ? '—' : `$${amount}`;
+            document.getElementById('summary-item-price').textContent = label;
+            document.getElementById('summary-total-price').textContent = label;
+        }
 
-                createOrder: function(data, actions) {
-                    return actions.order.create({
-                        purchase_units: [{ amount: { value: totalPrice.toFixed(2) } }]
-                    });
-                },
+        async function checkoutRequest(path, body) {
+            const response = await fetch(path, {
+                ...(body === undefined ? {} : {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                }),
+                cache: 'no-store',
+                signal: AbortSignal.timeout(25000)
+            });
+            return { ok: response.ok, data: await response.json() };
+        }
 
-                onApprove: function(data, actions) {
-                    return actions.order.capture().then(function(details) {
-                        const payerName = details.payer?.name?.given_name || '';
-                        alert('Payment Approved! Thank you, ' + payerName);
+        function validateCheckoutConfig(config) {
+            return config?.enabled === true && config.env === 'sandbox' && config.currency === 'USD'
+                && typeof config.clientId === 'string' && /^[A-Za-z0-9_-]{10,256}$/.test(config.clientId)
+                && Array.isArray(config.products) && config.products.length > 0
+                && config.products.every(product => product && typeof product.id === 'string'
+                    && /^[a-z0-9-]+$/.test(product.id) && typeof product.name === 'string'
+                    && product.name.length > 0 && typeof product.unitAmount === 'string'
+                    && USD_AMOUNT.test(product.unitAmount));
+        }
 
-                        // [변경 2] 정의되지 않았던 변수 대신, 장바구니 정보를 사용합니다.
-                        const shipEmail = (document.getElementById('ship-email')?.value || userEmail || '').trim();
-                        const shipName = (document.getElementById('ship-name')?.value || payerName).trim();
-                        const shipCountry = document.getElementById('ship-country')?.value || '';
-                        const shipAddr = (document.getElementById('ship-address')?.value || '').trim();
-                        const profile = aiResultMetrics.profile || readAdvisorProfile();
-                        const shipProducts = selectedCartItems.map(it => it.name).join(' + ');
+        function loadPayPalSdk(config) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                const url = new URL('https://www.sandbox.paypal.com/sdk/js');
+                url.search = new URLSearchParams({
+                    'client-id': config.clientId, currency: config.currency, intent: 'capture', components: 'buttons'
+                });
+                // An isolated namespace prevents this checkout from using an unrelated SDK.
+                script.setAttribute('data-namespace', 'skinticPayPal');
+                script.src = url.href;
+                const timeout = setTimeout(() => {
+                    script.remove();
+                    reject(new Error('PayPal SDK timed out.'));
+                }, 15000);
+                script.onload = () => {
+                    clearTimeout(timeout);
+                    if (typeof window.skinticPayPal?.Buttons === 'function') resolve(window.skinticPayPal);
+                    else reject(new Error('PayPal SDK is unavailable.'));
+                };
+                script.onerror = () => {
+                    clearTimeout(timeout);
+                    reject(new Error('PayPal SDK could not be loaded.'));
+                };
+                document.head.appendChild(script);
+            });
+        }
 
-                        if (shipEmail) {
-                            syncLeadToSupabase({
-                                event_type: 'order',
-                                name: shipName,
-                                email: shipEmail,
-                                gender: profile.gender || null,
-                                age_group: profile.ageGroup || null,
-                                skin_tone: profile.skinTone || null,
-                                skin_score: aiResultMetrics.score ?? null,
-                                country: shipCountry,
-                                shipping_address: { address: shipAddr, country: shipCountry },
-                                recommended_product: shipProducts,
-                                total_usd: totalPrice,
-                                order_details: {
-                                    paypal_order_id: data.orderID,
-                                    items: selectedCartItems,
-                                    status: 'COMPLETED'
-                                }
-                            });
-                        }
+        function selectedPayPalItems(products) {
+            const byName = new Map(products.map(product => [product.name, product.id]));
+            // The advisor uses a shorter display name for this catalog toner.
+            const toner = byName.get('Anua Heartleaf 77% Soothing Toner');
+            if (toner) byName.set('Anua Heartleaf 77 Soothing Toner', toner);
 
-                        completePayment();
-                    });
+            const quantities = new Map();
+            for (const { name } of checkoutItems) {
+                const id = byName.get(name);
+                if (!id) return null;
+                const quantity = (quantities.get(id) || 0) + 1;
+                if (quantity > 2) return null;
+                quantities.set(id, quantity);
+            }
+            return quantities.size >= 1 && quantities.size <= 6
+                ? Array.from(quantities, ([id, quantity]) => ({ id, quantity }))
+                : null;
+        }
+
+        function checkoutShipping() {
+            const value = field => (document.getElementById(`ship-${field}`)?.value || '').trim();
+            const shipping = {
+                name: value('name'), email: value('email').toLowerCase(),
+                country: value('country'), address: value('address'), phone: value('phone')
+            };
+            const digits = shipping.phone.replace(/\D/g, '');
+            if (shipping.name.length < 2 || shipping.name.length > 80 || /[\u0000-\u001F]/.test(shipping.name)
+                || shipping.email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email)
+                || !['US', 'UK', 'EU', 'SEA'].includes(shipping.country)
+                || shipping.address.length < 5 || shipping.address.length > 200 || /[\u0000-\u001F]/.test(shipping.address)
+                || shipping.phone.length > 24 || digits.length < 7 || digits.length > 15) return null;
+            return shipping;
+        }
+
+        function pendingCheckout() {
+            try {
+                return localStorage.getItem(PENDING_CHECKOUT_KEY);
+            } catch {
+                // Confirmation stays blocked when the pending order cannot be tracked.
+                return 'unavailable';
+            }
+        }
+
+        function stopCheckout(message) {
+            setCheckoutStatus(message);
+            document.getElementById('paypal-button-container').hidden = true;
+        }
+
+        async function renderPayPalButton() {
+            if (checkoutSetup) return checkoutSetup;
+            checkoutSetup = initializePayPalCheckout();
+            return checkoutSetup;
+        }
+
+        async function initializePayPalCheckout() {
+            const container = document.getElementById('paypal-button-container');
+            setCheckoutStatus('Checking PayPal availability…');
+            try {
+                const { ok, data: config } = await checkoutRequest('/api/paypal-config');
+                if (!ok || !validateCheckoutConfig(config)) {
+                    stopCheckout('PayPal checkout is unavailable.');
+                    return;
+                }
+                if (pendingCheckout()) {
+                    stopCheckout('A payment status could not be confirmed. Do not start another payment.');
+                    return;
                 }
 
-            }).render('#paypal-button-container');
-        } else if (attempts > 20) {
-            clearInterval(checkPaypal);
-            container.innerHTML = '<p style="font-size:12px; color:#ef4444;">PayPal SDK failed to load. Please check Client ID.</p>';
+                const sdk = await loadPayPalSdk(config);
+                await sdk.Buttons({
+                    onClick(_data, actions) {
+                        if (pendingCheckout()) {
+                            stopCheckout('A payment status could not be confirmed. Do not start another payment.');
+                            return actions.reject();
+                        }
+                        if (checkoutAttempt) return actions.reject();
+
+                        const items = selectedPayPalItems(config.products);
+                        const shipping = checkoutShipping();
+                        if (!items || !shipping) {
+                            setCheckoutStatus(items
+                                ? 'Enter valid delivery details before paying.'
+                                : 'Select products available in the PayPal catalog.');
+                            return actions.reject();
+                        }
+                        checkoutAttempt = { items, shipping, phase: 'creating' };
+                        showCheckoutAmount(null);
+                        setCheckoutStatus('Creating your order…');
+                        return actions.resolve();
+                    },
+
+                    async createOrder() {
+                        const attempt = checkoutAttempt;
+                        if (attempt?.phase !== 'creating') throw new Error('Checkout has not been validated.');
+                        attempt.phase = 'requesting';
+                        try {
+                            const { ok, data } = await checkoutRequest('/api/paypal-create-order', { items: attempt.items });
+                            if (checkoutAttempt !== attempt || !ok || typeof data?.id !== 'string' || !PAYPAL_ORDER_ID.test(data.id)
+                                || data.currency !== 'USD' || typeof data.amount !== 'string' || !USD_AMOUNT.test(data.amount)
+                                || Number(data.amount) <= 0) throw new Error('Order creation failed.');
+                            attempt.orderId = data.id;
+                            attempt.amount = data.amount;
+                            attempt.phase = 'awaiting_approval';
+                            showCheckoutAmount(data.amount);
+                            setCheckoutStatus('Review your order in PayPal.');
+                            return data.id;
+                        } catch (error) {
+                            if (checkoutAttempt === attempt) checkoutAttempt = null;
+                            setCheckoutStatus('The order could not be created. No payment was confirmed.');
+                            throw error;
+                        }
+                    },
+
+                    async onApprove(data) {
+                        const attempt = checkoutAttempt;
+                        if (attempt?.phase !== 'awaiting_approval') return;
+                        attempt.phase = 'confirming';
+                        stopCheckout('Confirming your payment. Do not start another payment.');
+                        try {
+                            localStorage.setItem(PENDING_CHECKOUT_KEY, attempt.orderId);
+                        } catch {
+                            stopCheckout('Payment confirmation was blocked because the order could not be tracked.');
+                            return;
+                        }
+
+                        if (data?.orderID !== attempt.orderId) {
+                            stopCheckout('The payment result is unknown. Do not start another payment.');
+                            return;
+                        }
+
+                        try {
+                            const { ok, data: result } = await checkoutRequest('/api/paypal-capture-order', {
+                                orderId: attempt.orderId,
+                                ...attempt.shipping,
+                                profile: { ...(aiResultMetrics.profile || readAdvisorProfile()), skinScore: aiResultMetrics.score }
+                            });
+                            if (!ok && (result?.code === 'PAYMENT_NOT_APPROVED' || result?.code === 'CHECKOUT_DISABLED')) {
+                                localStorage.removeItem(PENDING_CHECKOUT_KEY);
+                                checkoutAttempt = null;
+                                container.hidden = false;
+                                setCheckoutStatus('Payment could not be completed.');
+                            } else if (result?.code === 'SAVE_FAILED' || (result?.status === 'COMPLETED' && result.saved === false)) {
+                                stopCheckout('Payment was captured, but the order could not be saved. Do not pay again.');
+                            } else if (result?.code === 'IN_PROGRESS') {
+                                stopCheckout('Payment confirmation is already in progress. Do not pay again.');
+                            } else if (ok && result?.status === 'COMPLETED' && result.saved === true
+                                && result.orderId === attempt.orderId && result.currency === 'USD'
+                                && result.amount === attempt.amount && typeof result.recordId === 'string' && result.recordId.trim()) {
+                                localStorage.removeItem(PENDING_CHECKOUT_KEY);
+                                completePayment(result.recordId);
+                                setCheckoutStatus('Your payment was confirmed and your order was saved.');
+                                checkoutAttempt = null;
+                                container.hidden = false;
+                            } else {
+                                stopCheckout('The payment result is unknown. Do not start another payment.');
+                            }
+                        } catch {
+                            stopCheckout('The payment result is unknown. Do not start another payment.');
+                        }
+                    },
+
+                    onCancel() {
+                        if (checkoutAttempt?.phase !== 'awaiting_approval') return;
+                        checkoutAttempt = null;
+                        showCheckoutAmount(null);
+                        setCheckoutStatus('Payment was cancelled.');
+                    },
+
+                    onError() {
+                        if (checkoutAttempt?.phase === 'confirming' || !checkoutAttempt) return;
+                        checkoutAttempt = null;
+                        showCheckoutAmount(null);
+                        setCheckoutStatus('The PayPal checkout could not continue.');
+                    }
+                }).render(container);
+            } catch {
+                stopCheckout('PayPal checkout is unavailable.');
+            }
         }
-    }, 300);
-}
 
-
-
-
-        
             window.addEventListener('scroll', () => {
             const hint = document.getElementById('scroll-hint-arrow');
             if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';

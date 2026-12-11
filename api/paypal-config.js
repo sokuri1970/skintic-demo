@@ -1,5 +1,5 @@
 const { PRODUCTS, CURRENCY } = require('./paypal-catalog');
-const { assertSandbox } = require('./paypal-server');
+const { assertSandbox, CHECKOUT_ENABLED } = require('./paypal-server');
 
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -22,6 +22,7 @@ module.exports = async function handler(req, res) {
         }));
 
         return res.status(200).json({
+            enabled: CHECKOUT_ENABLED,
             env: 'sandbox',
             clientId,
             currency: CURRENCY,

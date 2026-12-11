@@ -6,7 +6,7 @@ const {
     isPaypalOrderId,
     orderRecordId
 } = require('./paypal-catalog');
-const { accessToken, paypalFetch, supabaseConfig } = require('./paypal-server');
+const { accessToken, paypalFetch, supabaseConfig, CHECKOUT_ENABLED } = require('./paypal-server');
 
 const capturesInFlight = new Set();
 
@@ -166,6 +166,10 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: shippingResult.error });
     }
 
+    if (!CHECKOUT_ENABLED) {
+        return res.status(503).json({ code: 'CHECKOUT_DISABLED', error: 'PayPal checkout is disabled.' });
+    }
+
     if (capturesInFlight.has(orderId)) {
         return res.status(409).json({
             error: 'This payment is already being confirmed. Do not start another payment.',
@@ -196,7 +200,10 @@ module.exports = async function handler(req, res) {
         }
 
         if (paypalOrder.status !== 'APPROVED') {
-            return res.status(409).json({ error: 'The PayPal order is not approved for capture.' });
+            return res.status(409).json({
+                code: 'PAYMENT_NOT_APPROVED',
+                error: 'The PayPal order is not approved for capture.'
+            });
         }
 
         const captureCall = await paypalFetch(`/v2/checkout/orders/${orderId}/capture`, {

@@ -1,4 +1,6 @@
 const SANDBOX_API = 'https://api-m.sandbox.paypal.com';
+// Phase 1 ships with outbound checkout disabled, including Sandbox.
+const CHECKOUT_ENABLED = false;
 
 function publicError(status, message) {
     const error = new Error(message);
@@ -63,6 +65,7 @@ function supabaseConfig() {
 }
 
 module.exports = {
+    CHECKOUT_ENABLED,
     assertSandbox,
     credentials,
     accessToken,
