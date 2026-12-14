@@ -1,4 +1,5 @@
 const { randomUUID } = require('node:crypto');
+const { supabaseConfig } = require('./paypal-server');
 
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -6,14 +7,8 @@ module.exports = async function handler(req, res) {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
-        return res.status(500).json({ error: 'Supabase environment variables are missing.' });
-    }
-
     try {
+        const { supabaseUrl, headers } = supabaseConfig();
         const body = req.body || {};
         if (String(body.event_type || '').trim().toLowerCase() === 'order') {
             return res.status(403).json({ error: 'Orders must be saved by the payment server.' });
@@ -39,24 +34,23 @@ module.exports = async function handler(req, res) {
             order_details: null
         };
 
-        const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/skintic_leads`, {
+        const response = await fetch(`${supabaseUrl}/rest/v1/skintic_leads`, {
             method: 'POST',
+            redirect: 'error',
             headers: {
-                'apikey': supabaseKey,
-                'Authorization': `Bearer ${supabaseKey}`,
+                ...headers,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
             body: JSON.stringify(record)
         });
 
-        const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-            return res.status(response.status).json({ error: data.message || 'Database insert failed' });
+            return res.status(response.status).json({ error: 'Database insert failed.' });
         }
 
         return res.status(200).json({ success: true, id: record.id });
-    } catch (error) {
-        return res.status(500).json({ error: error.message || 'Internal Server Error' });
+    } catch {
+        return res.status(500).json({ error: 'Lead storage is unavailable.' });
     }
 };

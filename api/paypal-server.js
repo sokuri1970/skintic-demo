@@ -52,16 +52,55 @@ async function accessToken() {
     return data.access_token;
 }
 
+function isLegacyServiceRoleKey(key) {
+    const jwt = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]{43}$/.exec(key);
+    if (!jwt || jwt[0] !== key) return false;
+
+    try {
+        const header = JSON.parse(Buffer.from(jwt[1], 'base64url').toString('utf8'));
+        const payload = JSON.parse(Buffer.from(jwt[2], 'base64url').toString('utf8'));
+        // Supabase verifies the signature and project binding on receipt.
+        return header?.alg === 'HS256' && payload?.role === 'service_role';
+    } catch {
+        return false;
+    }
+}
+
+function supabaseProjectOrigin(value) {
+    let url;
+    try {
+        url = new URL(value);
+    } catch {
+        throw publicError(503, 'Supabase URL is not valid.');
+    }
+
+    const { origin, protocol, hostname } = url;
+    // Check the original spelling as well: URL normalizes dot paths and empty delimiters.
+    const allowed = [origin, `${origin}/`, `${origin}:443`, `${origin}:443/`];
+    if (protocol !== 'https:' || !/^[a-z0-9]{20}\.supabase\.co$/.test(hostname)
+        || url.port || !allowed.includes(value.toLowerCase())) {
+        throw publicError(503, 'Supabase URL is not valid.');
+    }
+
+    return origin;
+}
+
 function supabaseConfig() {
     const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!supabaseUrl || !supabaseKey) {
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !key) {
         throw publicError(503, 'Order storage is not configured.');
     }
-    return {
-        supabaseUrl: supabaseUrl.replace(/\/$/, ''),
-        supabaseKey
-    };
+
+    const headers = { apikey: key };
+    if (isLegacyServiceRoleKey(key)) {
+        headers.Authorization = `Bearer ${key}`;
+    } else if (!key.startsWith('sb_secret_') || !/^[A-Za-z0-9_-]{20,}$/.test(key.slice('sb_secret_'.length))
+        || /\s/.test(key)) {
+        throw publicError(503, 'Order storage is not configured.');
+    }
+
+    return { supabaseUrl: supabaseProjectOrigin(supabaseUrl), headers };
 }
 
 module.exports = {

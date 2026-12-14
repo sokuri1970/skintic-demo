@@ -10,20 +10,12 @@ const { accessToken, paypalFetch, supabaseConfig, CHECKOUT_ENABLED } = require('
 
 const capturesInFlight = new Set();
 
-function supabaseHeaders(key, extra = {}) {
-    return {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        ...extra
-    };
-}
-
 async function readStoredOrder(orderId) {
-    const { supabaseUrl, supabaseKey } = supabaseConfig();
+    const { supabaseUrl, headers } = supabaseConfig();
     const id = orderRecordId(orderId);
     const response = await fetch(
         `${supabaseUrl}/rest/v1/skintic_leads?id=eq.${encodeURIComponent(id)}&select=id,event_type,order_details,total_usd`,
-        { headers: supabaseHeaders(supabaseKey), signal: AbortSignal.timeout(20000) }
+        { headers, redirect: 'error', signal: AbortSignal.timeout(20000) }
     );
     if (!response.ok) {
         const error = new Error('The order record could not be checked.');
@@ -36,13 +28,15 @@ async function readStoredOrder(orderId) {
 }
 
 async function insertStoredOrder(record) {
-    const { supabaseUrl, supabaseKey } = supabaseConfig();
+    const { supabaseUrl, headers } = supabaseConfig();
     const response = await fetch(`${supabaseUrl}/rest/v1/skintic_leads`, {
         method: 'POST',
-        headers: supabaseHeaders(supabaseKey, {
+        redirect: 'error',
+        headers: {
+            ...headers,
             'Content-Type': 'application/json',
             Prefer: 'return=representation'
-        }),
+        },
         body: JSON.stringify(record),
         signal: AbortSignal.timeout(20000)
     });
