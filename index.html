@@ -336,27 +336,15 @@
                     <div class="report-title">Skintic AI K-Beauty Skin Report</div>
                     <span class="target-tag" id="report-target-badge">Glass Skin Potential</span>
                 </div>
-                <div class="score-badge">68<span class="score-sub">Skin Score</span></div>
             </div>
 
-            <div class="analysis-box">
-                <div class="bar-group">
-                    <div class="bar-label"><span>Redness</span><span id="val-red">—</span></div>
-                    <div class="bar-bg"><div id="bar-red" class="bar-fill" style="background:#ef4444;"></div></div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-label"><span>Moisture</span><span id="val-blue">—</span></div>
-                    <div class="bar-bg"><div id="bar-blue" class="bar-fill" style="background:#3b82f6;"></div></div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-label"><span>Visible Pores</span><span id="val-green">—</span></div>
-                    <div class="bar-bg"><div id="bar-green" class="bar-fill" style="background:#10b981;"></div></div>
-                </div>
+            <div class="analysis-box" id="photo-observations" hidden>
+                <ul id="photo-observation-list"></ul>
+                <button type="button" onclick="openQuizModal()">Optional skin quiz</button>
             </div>
 
             <div class="ai-prescription" id="ai-advice-text">
                 <strong>🤖 Skintic AI Advisor:</strong><br>
-                "현재 피부 장벽이 약해져 외부 자극으로 인한 홍조 지수가 높습니다. 진정 효과가 뛰어난 병풀(Centella) 단일 성분 집중 케어를 권장합니다."
             </div>
 
             <div style="margin-top:12px;">
@@ -494,7 +482,7 @@
         <div class="modal-card">
             <div class="spinner"></div>
             <h3 style="font-size:16px; font-weight:800; color:#0f172a;">✨ Skintic AI is analyzing your skin...</h3>
-            <p style="font-size:12px; color:#64748b; margin-top:6px;">Matching skin barrier metrics & K-beauty ingredients.</p>
+            <p style="font-size:12px; color:#64748b; margin-top:6px;">Preparing your skin observations and routine.</p>
         </div>
     </div>
 
@@ -559,15 +547,14 @@
         }
 
         function goBack() {
-            if (currentStep === 'report') switchView('home');
+            if (currentStep === 'report') goHome();
             else if (currentStep === 'checkout') switchView('report');
             else if (currentStep === 'complete') switchView('home');
         }
 
         function goHome() {
-            document.getElementById('bar-red').style.width = '0%';
-            document.getElementById('bar-blue').style.width = '0%';
-            document.getElementById('bar-green').style.width = '0%';
+            reportRevision++;
+            document.getElementById('modal-loading').style.display = 'none';
             switchView('home');
         }
 
@@ -596,15 +583,24 @@
             } catch(e) {}
         }
 
-               let aiResultMetrics = { score: 74, red: 65, blue: 55, green: 42, primaryConcern: 'Redness', isRealAi: false, errorMsg: '' };
+        let aiResultMetrics = { mode: 'shop' };
+        let photoAnalysis = null;
+        let quizAnalysis = null;
+        let photoBusy = false;
+        let cameraOpening = false;
+        let reportRevision = 0;
+        let activeVideoStream = null;
+        const maxAnalysisImageLength = 600000;
 
-                let currentBase64Image = '';
-
-               let activeVideoStream = null;
+        function selectAnalysis(result) {
+            reportRevision++;
+            aiResultMetrics = result;
+        }
 
         async function triggerDirectCamera() {
-            if (!checkScanLimit()) return;
+            if (photoBusy || cameraOpening || activeVideoStream || !checkScanLimit()) return;
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                cameraOpening = true;
                 try {
                     activeVideoStream = await navigator.mediaDevices.getUserMedia({
                         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -616,6 +612,8 @@
                     return;
                 } catch (err) {
                     console.warn('In-app camera fallback:', err);
+                } finally {
+                    cameraOpening = false;
                 }
             }
             const camInput = document.getElementById('direct-camera-input');
@@ -633,23 +631,8 @@
                 alert('The camera is still getting ready. Please try again.');
                 return;
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = 480;
-            canvas.height = 640;
-            const ctx = canvas.getContext('2d');
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            const scale = Math.max(canvas.width / videoEl.videoWidth, canvas.height / videoEl.videoHeight);
-            const width = videoEl.videoWidth * scale;
-            const height = videoEl.videoHeight * scale;
-            ctx.drawImage(videoEl, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-
-            currentBase64Image = canvas.toDataURL('image/jpeg', 0.8);
-            closeLiveCamera();
-
-            const previewImg = document.getElementById('scan-preview-img');
-            if (previewImg) previewImg.src = currentBase64Image;
-            runRealAiAnalysis(currentBase64Image);
+            if (photoBusy) return;
+            void runRealAiAnalysis(videoEl, true);
         }
 
         function closeLiveCamera() {
@@ -662,52 +645,17 @@
 
         
         function triggerGallery() {
-            if (!checkScanLimit()) return;
+            if (photoBusy || cameraOpening || activeVideoStream || !checkScanLimit()) return;
             const input = document.getElementById('camera-input');
             input.value = '';
             input.click();
         }
 
         function handlePhotoSelected(event) {
-            if (event.target.files && event.target.files.length > 0) {
-                const file = event.target.files[0];
-                document.getElementById('modal-loading').style.display = 'flex';
-                
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const maxDim = 800;
-                        let w = img.width, h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-                            else { w = Math.round(w * maxDim / h); h = maxDim; }
-                        }
-                        canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        currentBase64Image = canvas.toDataURL('image/jpeg', 0.85);
-
-                        const previewImg = document.getElementById('scan-preview-img');
-                        if (previewImg) previewImg.src = currentBase64Image;
-                        
-                        try {
-                            if (!localStorage.getItem('skintic_day1_date')) {
-                                localStorage.setItem('skintic_day1_date', new Date().toLocaleDateString('en-US'));
-                            }
-                        } catch(err) {}
-                        runRealAiAnalysis(currentBase64Image);
-                    };
-                    img.onerror = function() {
-                        runRealAiAnalysis('');
-                    };
-                    img.src = e.target.result;
-                };
-                reader.onerror = () => runRealAiAnalysis('');
-                reader.readAsDataURL(file);
-            }
+            const file = event.target.files?.[0];
+            if (file) void runRealAiAnalysis(file);
         }
-        
+
         function openQuizModal() { document.getElementById('modal-quiz').style.display = 'flex'; }
         function submitQuiz() { closeModals(); startAnalysisProcess(); }
 
@@ -770,7 +718,7 @@
                 const other = reported.filter(name => !detected.includes(name));
                 if (other.length) copy.push('We also considered your answers about ' +
                     other.map(name => name.toLowerCase()).join(', ') + '.');
-                copy.push('This scan does not measure moisture or redness.');
+                copy.push('This is a sample routine based on your profile and available observations.');
             }
             let sku = advisorConcerns[focus] || 'cream';
             if ((profile.cautious || reported.includes('Redness')) && sku === 'pad') sku = 'centella';
@@ -788,97 +736,147 @@
         }
 
         function startAnalysisProcess() {
-            aiResultMetrics = { score: null, red: null, blue: null, green: null,
+            quizAnalysis = {
+                mode: 'quiz',
                 profile: readAdvisorProfile(({ Hydration: 'Dryness' })[document.getElementById('quiz-concern').value] ||
-                    document.getElementById('quiz-concern').value), isRealAi: false };
-
-            document.getElementById('modal-loading').style.display = 'flex';
+                    document.getElementById('quiz-concern').value)
+            };
+            selectAnalysis(quizAnalysis);
+            const revision = reportRevision;
+            const loading = document.getElementById('modal-loading');
+            loading.style.display = 'flex';
             setTimeout(() => {
-                document.getElementById('modal-loading').style.display = 'none';                
+                if (revision !== reportRevision) return;
+                loading.style.display = 'none';
                 syncProfileContact();
                 renderReport();
-                
             }, 2200);
         }
 
-
-            function resizeImageForProApi(dataUrl) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 360;
-                    canvas.height = 480;
-                    const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(
-                        img,
-                        (360 - img.width * scale) / 2,
-                        (480 - img.height * scale) / 2,
-                        img.width * scale,
-                        img.height * scale
-                    );
-                    resolve(canvas.toDataURL('image/jpeg', 0.78));
-                };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
-            });
+        async function resizeImageForAdvancedApi(source) {
+            let drawable = source;
+            let url;
+            try {
+                if (source instanceof File) {
+                    url = URL.createObjectURL(source);
+                    drawable = new Image();
+                    drawable.src = url;
+                    await drawable.decode();
+                }
+                const width = drawable.videoWidth ?? drawable.naturalWidth;
+                const height = drawable.videoHeight ?? drawable.naturalHeight;
+                const scale = Math.min(1, 1280 / Math.max(width, height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(width * scale);
+                canvas.height = Math.round(height * scale);
+                if (canvas.width <= 200 || canvas.height <= 200) {
+                    throw new Error('Use a higher-resolution photo with both sides over 200 pixels.');
+                }
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(drawable, 0, 0, canvas.width, canvas.height);
+                for (const quality of [0.85, 0.72, 0.58, 0.44]) {
+                    const jpeg = canvas.toDataURL('image/jpeg', quality);
+                    if (jpeg.startsWith('data:image/jpeg;base64,') && jpeg.length <= maxAnalysisImageLength) return jpeg;
+                }
+                throw new Error('The photo is too large to upload. Choose a smaller photo.');
+            } finally {
+                if (url) URL.revokeObjectURL(url);
+            }
         }
 
-      
-         async function runRealAiAnalysis(base64Img) {
+        async function runRealAiAnalysis(source, fromCamera = false) {
+            if (photoBusy) return;
+            photoBusy = true;
+            const revision = ++reportRevision;
             const profile = readAdvisorProfile();
-            selectedTarget = profile.target || '';
             const loading = document.getElementById('modal-loading');
             loading.style.display = 'flex';
-            const preview = document.getElementById('scan-preview-img');
+            let message = 'Unable to read the photo. Choose a clear JPEG or PNG image.';
             try {
-                if (!base64Img) throw new Error('Unable to read the photo. Please try a clear JPEG or PNG image.');
-                const optimizedImg = await resizeImageForProApi(base64Img, 960);
+                const image = await resizeImageForAdvancedApi(source);
+                if (fromCamera) closeLiveCamera();
+                if (revision !== reportRevision) return;
+                message = 'Photo analysis could not be reached. Check your connection or use the skin quiz.';
                 const res = await fetch('/api/skin-analysis', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: optimizedImg })
+                    body: JSON.stringify({ image }),
+                    signal: AbortSignal.timeout(30000)
                 });
+                const json = await res.json().catch(() => null);
+                message = typeof json?.error === 'string' && !res.ok ? json.error : 'Photo analysis did not return usable observations.';
+                const metrics = json?.metrics;
+                if (!res.ok || !metrics || typeof metrics !== 'object' ||
+                    Array.isArray(metrics) || !Object.keys(metrics).length) throw new Error(message);
 
-                const json = await res.json().catch(() => ({}));
-                const m = json.metrics;
-
-                if (!res.ok || !m || typeof m !== 'object') {
-                    throw new Error(json.error || 'We could not clearly detect your face. Please try again in bright, even lighting or use the 30-second skin quiz.');
-                }
-
-                const photo = {
-                    skinType: m.skinType || null,
-                    pores: { detected: m.pores != null && m.pores < 70 ? 2 : 0, checked: 4 },
-                    spots: false,
-                    fineLines: { detected: 0 }
+                const pores = Object.values(metrics.pores ?? {});
+                const wrinkles = Object.values(metrics.wrinkles ?? {});
+                if (revision !== reportRevision) return;
+                photoAnalysis = {
+                    mode: 'photo', profile, metrics,
+                    headPoseWarning: json.warnings?.includes('imporper_headpose') === true,
+                    photo: {
+                        skinType: metrics.skinType?.value,
+                        pores: pores.length ? { detected: pores.filter(reading => reading.value === 1).length, checked: pores.length } : null,
+                        spots: metrics.skin_spot?.length > 0,
+                        fineLines: { detected: wrinkles.filter(reading => reading.value === 1).length }
+                    }
                 };
-
-                aiResultMetrics = {
-                    score: m.overall != null ? Math.round(m.overall) : null,
-                    red: m.redness != null ? Math.round(m.redness) : (m.sensitivity != null ? Math.round(100 - m.sensitivity) : null),
-                    blue: m.moisture != null ? Math.round(m.moisture) : null,
-                    green: m.pores != null ? Math.round(100 - m.pores) : null,
-                    profile,
-                    photo,
-                    isRealAi: true
-                };
-
-            syncProfileContact();
-            renderReport();
-
-            } catch (err) {
-                aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
-                const message = err instanceof TypeError
-                    ? 'Please check your internet connection and try again.'
-                    : err.message;
+                aiResultMetrics = photoAnalysis;
+                try {
+                    if (!localStorage.getItem('skintic_day1_date')) {
+                        localStorage.setItem('skintic_day1_date', new Date().toLocaleDateString('en-US'));
+                    }
+                } catch (error) {}
+                syncProfileContact();
+                renderReport();
+            } catch (error) {
+                if (revision !== reportRevision) return;
+                if (error.name === 'TimeoutError') message = 'Photo analysis timed out. You can use the skin quiz or try again later.';
+                else if (error.name === 'Error') message = error.message;
                 alert(message);
             } finally {
-                loading.style.display = 'none';
-                preview?.removeAttribute('src');
-                currentBase64Image = '';
+                if (fromCamera) closeLiveCamera();
+                if (revision === reportRevision) loading.style.display = 'none';
+                photoBusy = false;
             }
+        }
+
+        function analysisModeLabel(mode) {
+            return { photo: 'Photo analysis (AILabTools Advanced)', quiz: 'Skin Quiz', shop: 'Curated Shop' }[mode];
+        }
+
+        function photoObservationLines(result) {
+            const m = result.metrics;
+            if (!m) return [];
+            const lines = [];
+            if (m.skinType) lines.push('Skin type: ' + m.skinType.value);
+            const regions = { forehead: 'Forehead', left_cheek: 'Left cheek', right_cheek: 'Right cheek', jaw: 'Jaw' };
+            if (m.pores) {
+                const checked = Object.keys(m.pores);
+                const detected = checked.filter(region => m.pores[region].value === 1);
+                lines.push('Enlarged pores: ' + (detected.map(region => regions[region]).join(', ') || 'None detected') +
+                    ' (' + checked.length + ' of 4 areas checked)');
+                if (checked.length < 4) lines.push('Areas checked: ' + checked.map(region => regions[region]).join(', '));
+            }
+            if (m.blackhead) lines.push('Blackheads: ' + ['None detected', 'Mild', 'Moderate', 'Severe'][m.blackhead.value]);
+            for (const [field, label] of [['acne', 'Acne-like areas'], ['closed_comedones', 'Closed comedone-like areas'],
+                ['skin_spot', 'Spots'], ['mole', 'Mole-like areas']]) {
+                if (m[field]) lines.push(label + (m[field].length ? ': Detected' : ': None detected'));
+            }
+            if (m.wrinkles) {
+                const labels = { forehead_wrinkle: 'forehead', crows_feet: 'outer eyes', eye_finelines: 'eye fine lines',
+                    glabella_wrinkle: 'between brows', nasolabial_fold: 'nasolabial folds' };
+                const detected = Object.keys(m.wrinkles).filter(region => m.wrinkles[region].value === 1);
+                lines.push('Visible lines: ' + (detected.map(region => labels[region]).join(', ') || 'None detected') +
+                    ' (' + Object.keys(m.wrinkles).length + ' of 5 observations measured)');
+            }
+            if (m.redness?.intensity != null) lines.push('Redness intensity: ' + m.redness.intensity + '/100');
+            if (m.redness?.area != null) lines.push('Redness area: ' + (m.redness.area * 100).toFixed(1) + '% of cheeks and T-zone');
+            if (m.skinAge != null) lines.push('Estimated skin age: ' + m.skinAge);
+            if (m.darkCircle) lines.push('Dark circles: ' + ['None detected', 'Pigmented', 'Vascular', 'Shadow'][m.darkCircle.value]);
+            if (result.headPoseWarning) lines.push('Photo warning: Face the camera directly for a clearer observation.');
+            return lines;
         }
 
             const SURVEY_ITEMS = [
@@ -954,15 +952,8 @@
             });
 
             const profile = readAdvisorProfile();
-            aiResultMetrics = {
-                score: null,
-                red: null,
-                blue: null,
-                green: null,
-                profile,
-                photo: null,
-                isRealAi: false
-            };
+            quizAnalysis = { mode: 'quiz', profile };
+            selectAnalysis(quizAnalysis);
 
             if (typeof closeModals === 'function') closeModals();
             syncProfileContact();
@@ -1145,12 +1136,12 @@
                 gender: profile.gender || null,
                 age_group: profile.ageGroup || null,
                 skin_tone: profile.skinTone || null,
-                skin_score: aiResultMetrics.score ?? null,
+                skin_score: null,
                 recommended_product: prodName
             });
 
             if (typeof emailjs === 'undefined') return leadSave;
-            const currentScore = aiResultMetrics.score != null ? `${aiResultMetrics.score}` : 'Not measured (30-Second Skin Quiz)';
+            const currentScore = 'Not measured (' + analysisModeLabel(aiResultMetrics.mode) + ')';
             
             const profileSummary = [profile.ageGroup, profile.gender, profile.skinTone].filter(Boolean).join(' • ') || 'Personalized Profile';
 
@@ -1170,7 +1161,7 @@
                 skin_score: currentScore,
                 product_name: prodName,
                 option_name: recommendedOption,
-                ai_advice: adviceText.replace(/"/g, ''),
+                ai_advice: [adviceText, ...photoObservationLines(aiResultMetrics)].join('\n').replace(/"/g, ''),
                 k_routine: fullRoutineText + '\n'
             };
             
@@ -1205,7 +1196,8 @@
 
         function openCuratedShop() {
             const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
-            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
+            selectAnalysis({ mode: 'shop', profile });
+            document.getElementById('modal-loading').style.display = 'none';
             if (typeof syncProfileContact === 'function') syncProfileContact();
             if (typeof renderReport === 'function') renderReport();
         }
@@ -1224,21 +1216,22 @@
 
 
             
-            const scoreBadge = document.querySelector('.score-badge');
-            if (scoreBadge) {
-                scoreBadge.hidden = !Number.isFinite(aiResultMetrics.score);
-                scoreBadge.innerHTML = `${aiResultMetrics.score ?? 76}<span class="score-sub">Skin Score</span>`;
+            const observations = document.getElementById('photo-observations');
+            if (observations) {
+                observations.hidden = aiResultMetrics.mode !== 'photo';
+                document.getElementById('photo-observation-list').replaceChildren(
+                    ...photoObservationLines(aiResultMetrics).map(line => {
+                        const item = document.createElement('li');
+                        item.textContent = line;
+                        return item;
+                    })
+                );
             }
-            if (document.getElementById('val-red')) document.getElementById('val-red').innerText = `${aiResultMetrics.red ?? '—'}%`;
-            if (document.getElementById('val-blue')) document.getElementById('val-blue').innerText = `${aiResultMetrics.blue ?? '—'}%`;
-            if (document.getElementById('val-green')) document.getElementById('val-green').innerText = `${aiResultMetrics.green ?? '—'}%`;
 
             const { sku, name: prodName, advice } = buildAdvisor(
                 profile, aiResultMetrics.photo);
 
-            const aiStatusTag = aiResultMetrics.isRealAi
-                ? `<div style="font-size:11.5px; color:#059669; font-weight:800; margin-bottom:6px;">⚡ Live AILabTools Engine Connected</div>`
-                : `<div style="font-size:11.5px; color:#4f46e5; font-weight:800; margin-bottom:6px;">📝 30-Second Skin Quiz</div>`;
+            const aiStatusTag = `<div style="font-size:11.5px; color:#4f46e5; font-weight:800; margin-bottom:6px;">${analysisModeLabel(aiResultMetrics.mode)}</div>`;
 
             const adviceEl = document.getElementById('ai-advice-text') || document.querySelector('.ai-advice');
             if (adviceEl) adviceEl.innerHTML = `${aiStatusTag}<strong>🤖 Skintic AI Advisor:</strong><br>${advice}`;
@@ -1278,12 +1271,6 @@
             }
 
             switchView('report');
-            setTimeout(() => {
-                if (document.getElementById('bar-red')) document.getElementById('bar-red').style.width = `${aiResultMetrics.red ?? 0}%`;
-                if (document.getElementById('bar-blue')) document.getElementById('bar-blue').style.width = `${aiResultMetrics.blue ?? 0}%`;
-                if (document.getElementById('bar-green')) document.getElementById('bar-green').style.width = `${aiResultMetrics.green ?? 0}%`;
-            }, 150);
-
             if (typeof renderRoutineCartUI === 'function') renderRoutineCartUI();
         }
 
@@ -1296,11 +1283,11 @@
         function savePrescriptionImage() {
             const canvas = document.getElementById('export-canvas');
             canvas.width = 720;
-            canvas.height = 1280;
+            const observationLines = photoObservationLines(aiResultMetrics);
+            canvas.height = 1280 + observationLines.length * 56;
             const ctx = canvas.getContext('2d');
 
             const profile = aiResultMetrics.profile || readAdvisorProfile();
-            const hasScore = aiResultMetrics.isRealAi && aiResultMetrics.score != null;
             const prodName = document.getElementById('main-product-name').innerText;
             const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -1327,7 +1314,7 @@
 
             // 1. 전체 배경 & 상단 보라색 헤더
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 720, 1280);
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#5b21b6';
             ctx.fillRect(0, 0, 720, 150);
 
@@ -1336,9 +1323,7 @@
             ctx.fillText('Skintic AI K-Beauty Skin Report', 40, 75);
             ctx.font = '20px sans-serif';
             ctx.fillStyle = '#ede9fe';
-            const headerSub = hasScore
-                ? `${dateStr}  |  Skin Score: ${aiResultMetrics.score} / 100`
-                : `${dateStr}  |  30-Second Skin Quiz`;
+            const headerSub = `${dateStr}  |  ${analysisModeLabel(aiResultMetrics.mode)}`;
             ctx.fillText(headerSub, 40, 115);
 
             let curY = 200;
@@ -1360,13 +1345,8 @@
             curY += 34;
             ctx.fillStyle = '#1e293b';
             ctx.font = '20px sans-serif';
-            if (hasScore) {
-                ctx.fillText(`Overall Skin Score — ${aiResultMetrics.score}/100`, 40, curY); curY += 30;
-                ctx.fillText(`Redness intensity — ${aiResultMetrics.red ?? '—'}/100`, 40, curY); curY += 30;
-                ctx.fillText(`Moisture balance — ${aiResultMetrics.blue ?? '—'}/100`, 40, curY); curY += 30;
-                ctx.fillText(`Visible pores index — ${aiResultMetrics.green ?? '—'}/100`, 40, curY);
-            } else {
-                ctx.fillText('Mode — 30-Second Skin Quiz Assessment', 40, curY);
+            for (const line of observationLines) {
+                curY = drawWrappedText(line, 40, curY, 640, 28);
             }
             curY += 50;
 
@@ -1378,9 +1358,7 @@
             ctx.fillStyle = '#1e293b';
             ctx.font = '19px sans-serif';
             const rawAdvice = document.getElementById('ai-advice-text').innerText
-                .replace('⚡ Live AILabTools Engine Connected', '')
-                .replace('⚠️ Questionnaire / Fallback Mode', '')
-                .replace('📝 30-Second Skin Quiz', '')
+                .replace(analysisModeLabel(aiResultMetrics.mode), '')
                 .replace('🤖 Skintic AI Advisor:', '')
                 .trim();
             curY = drawWrappedText(rawAdvice, 40, curY, 640, 28) + 24;
@@ -1720,7 +1698,7 @@
                             const { ok, data: result } = await checkoutRequest('/api/paypal-capture-order', {
                                 orderId: attempt.orderId,
                                 ...attempt.shipping,
-                                profile: { ...(aiResultMetrics.profile || readAdvisorProfile()), skinScore: aiResultMetrics.score }
+                                profile: { ...(aiResultMetrics.profile || readAdvisorProfile()), skinScore: null }
                             });
                             if (!ok && (result?.code === 'PAYMENT_NOT_APPROVED' || result?.code === 'CHECKOUT_DISABLED')) {
                                 localStorage.removeItem(PENDING_CHECKOUT_KEY);
