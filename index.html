@@ -881,18 +881,6 @@
             }
         }
 
-       async function syncLeadToSupabase(payload) {
-            try {
-                await fetch('/api/save-lead', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                console.warn('DB sync skipped:', err);
-            }
-        }
-
             const SURVEY_ITEMS = [
             { t: "How tight does your skin feel 2 hours after washing?", k: "Dryness" },
             { t: "How oily do your forehead and nose look by afternoon?", k: "Oiliness" },
@@ -1124,15 +1112,24 @@
         document.addEventListener('DOMContentLoaded', buildSurvey);
 
         async function syncLeadToSupabase(payload) {
+            let response;
             try {
-                await fetch('/api/save-lead', {
+                response = await fetch('/api/save-lead', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-            } catch (err) {
-                console.warn('DB sync skipped:', err);
+            } catch {
+                return { ok: false, reason: 'network' };
             }
+
+            if (!response.ok) return { ok: false, reason: 'server', status: response.status };
+            const result = await response.json().catch(() => null);
+            if (result?.success !== true || typeof result.id !== 'string'
+                || !/^lead-\d+-[a-f0-9]{8}$/.test(result.id)) {
+                return { ok: false, reason: 'invalid-response' };
+            }
+            return { ok: true, id: result.id };
         }
 
         function sendReportEmail(targetEmail, prodName, adviceText) {
@@ -1141,7 +1138,7 @@
             if (!finalEmail) return;
             const profile = aiResultMetrics.profile || readAdvisorProfile();
 
-            syncLeadToSupabase({
+            const leadSave = syncLeadToSupabase({
                 event_type: 'lead',
                 name: contact.name || null,
                 email: finalEmail,
@@ -1152,7 +1149,7 @@
                 recommended_product: prodName
             });
 
-            if (typeof emailjs === 'undefined') return;
+            if (typeof emailjs === 'undefined') return leadSave;
             const currentScore = aiResultMetrics.score != null ? `${aiResultMetrics.score}` : 'Not measured (30-Second Skin Quiz)';
             
             const profileSummary = [profile.ageGroup, profile.gender, profile.skinTone].filter(Boolean).join(' • ') || 'Personalized Profile';
@@ -1184,6 +1181,7 @@
                 }, function(error) {
                     console.log('Email Send Error:', error);
                 });
+            return leadSave;
         }
 
 
@@ -1213,6 +1211,8 @@
         }
 
         
+        let reportLeadSave;
+
         function renderReport() {
             const profile = aiResultMetrics.profile || readAdvisorProfile();
             selectedTarget = '';
@@ -1249,15 +1249,25 @@
             try { saveRecordToHistory(prodName); } catch(e) {}
 
             const banner = document.getElementById('email-status-banner');
+            reportLeadSave = null;
             if (banner) {
                 if (userEmail) {
                     banner.style.background = '#ecfdf5';
                     banner.style.border = '1px solid #a7f3d0';
                     banner.style.color = '#065f46';
                     banner.onclick = null;
-                    banner.innerText = `✅ Report saved & sent to ${userEmail}`;
+                    banner.innerText = 'Saving your details…';
 
-                    sendReportEmail(userEmail, prodName, advice);
+                    const save = sendReportEmail(userEmail, prodName, advice);
+                    reportLeadSave = save;
+                    if (save) {
+                        save.then(result => {
+                            if (reportLeadSave !== save) return;
+                            banner.innerText = result.ok ? 'Your details have been saved.' : 'Could not confirm that your details were saved.';
+                        });
+                    } else {
+                        banner.innerText = 'Could not confirm that your details were saved.';
+                    }
                 } else {
                     banner.style.background = '#fffbeb';
                     banner.style.border = '1px solid #fde68a';
