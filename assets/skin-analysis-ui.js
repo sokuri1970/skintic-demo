@@ -220,7 +220,7 @@
         get('quiz-position').textContent = `${quizIndex + 1}/${engine.QUESTIONS.length}`;
         get('quiz-progress').value = quizIndex + 1;
         get('quiz-prompt').textContent = question.prompt;
-        get('quiz-continue').textContent = quizIndex === engine.QUESTIONS.length - 1 ? 'View My Results' : 'Continue';
+        get('quiz-continue').textContent = quizIndex === engine.QUESTIONS.length - 1 ? 'Final Submit' : 'Continue';
         const multiple = question.kind === 'multiple';
         const options = question.options.map(option => {
             const label = document.createElement('label');

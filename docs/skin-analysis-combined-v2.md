@@ -33,9 +33,9 @@ Photo-only, Quiz-only and combined routes can all select NOW and NEXT when the e
 
 1. After Self-Camera capture, show **Photo Preview**.
 2. Offer **Retake Photo** and **Submit for AI Analysis**. Retake Photo returns to capture. Submit for AI Analysis starts the Advanced API request.
-3. After successful photo analysis, offer **View My Results** and **Continue to Quiz** with **12 questions for a more personalized analysis.**
-4. Before starting the Quiz, tell the consumer it has 12 questions. Show progress from **1/12** through **12/12** on the individual question screens. Offer **View My Results** on the last screen.
-5. When the consumer views combined results, reuse the successful analysis for the currently submitted photo. Do not send a duplicate Advanced request for the same successful analysis.
+3. After successful photo analysis, offer **Final Submit** and **Continue to Quiz** with **12 questions for a more personalized analysis.**
+4. Before starting the Quiz, tell the consumer it has 12 questions. Show progress from **1/12** through **12/12** on the individual question screens. Offer **Final Submit** on question **12/12** for both Quiz-only and combined analysis.
+5. **Final Submit** opens the analysis and recommendation results directly from the photo success screen or question **12/12**. For combined results, reuse the successful analysis for the currently submitted photo. Final submission makes no additional Advanced API request.
 
 ### D06 · Photo failure and Quiz fallback
 

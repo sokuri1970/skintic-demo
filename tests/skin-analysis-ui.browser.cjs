@@ -81,9 +81,13 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         unblock();
         await page.getByRole('heading', { name: 'Your photo analysis is ready' }).waitFor();
         await page.getByText('Checking visible skin characteristics...').waitFor({ state: 'hidden' });
-        await page.getByRole('button', { name: 'View My Results' }).click();
+        const photoOutcome = page.locator('#modal-photo-outcome');
+        await photoOutcome.getByRole('button', { name: 'Continue to Quiz', exact: true }).waitFor();
+        await photoOutcome.getByRole('button', { name: 'Final Submit', exact: true }).click();
+        await photoOutcome.waitFor({ state: 'hidden' });
         await page.getByRole('heading', { name: 'Photo analysis', exact: true }).waitFor();
         await page.getByText(/Product recommendations are on hold/).waitFor();
+        assert.equal(requests, 1);
         assert.equal(await page.locator('#legacy-report').isHidden(), true);
         await arrow.waitFor({ state: 'hidden' });
 
@@ -107,7 +111,9 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
             await (combined ? skipButton : continueButton).waitFor({ state: 'hidden' });
             await outcome.getByText(combined ? '12 questions for a more personalized analysis.'
                 : '12 questions · No photo required', { exact: true }).waitFor();
+            assert.equal(await outcome.getByRole('button', { name: 'Final Submit', exact: true }).isVisible(), combined);
             await (combined ? continueButton : skipButton).click();
+            const requestsBeforeQuiz = requests;
             await page.getByRole('button', { name: 'Start Quiz' }).click();
             await arrow.waitFor({ state: 'hidden' });
             await page.getByLabel('Very', { exact: true }).check();
@@ -126,13 +132,15 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
                     await page.getByLabel('Let AI Decide').check();
                     assert.equal(await page.getByLabel('Dryness & Tightness').isChecked(), false);
                     await page.getByLabel('Dryness & Tightness').check();
-                    await page.getByRole('button', { name: 'View My Results' }).click();
+                    await page.getByRole('button', { name: 'Final Submit', exact: true }).click();
                 } else {
                     await page.getByRole('button', { name: 'Continue', exact: true }).click();
                 }
             }
             await page.getByRole('heading', { name: combined ? 'Photo analysis and Skin Quiz' : 'Skin Quiz', exact: true })
                 .filter({ visible: true }).waitFor();
+            await page.locator('#quiz-step').waitFor({ state: 'hidden' });
+            assert.equal(requests, requestsBeforeQuiz);
         }
 
         await page.evaluate(() => goHome());
