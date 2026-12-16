@@ -33,7 +33,7 @@ Photo-only, Quiz-only and combined routes can all select NOW and NEXT when the e
 
 1. After Self-Camera capture, show **Photo Preview**.
 2. Offer **Retake Photo** and **Submit for AI Analysis**. Retake Photo returns to capture. Submit for AI Analysis starts the Advanced API request.
-3. After successful photo analysis, offer **View My Results** and **Continue to Quiz**.
+3. After successful photo analysis, offer **View My Results** and **Continue to Quiz** with **12 questions for a more personalized analysis.**
 4. Before starting the Quiz, tell the consumer it has 12 questions. Show progress from **1/12** through **12/12** on the individual question screens. Offer **View My Results** on the last screen.
 5. When the consumer views combined results, reuse the successful analysis for the currently submitted photo. Do not send a duplicate Advanced request for the same successful analysis.
 
@@ -48,7 +48,7 @@ Photo-only, Quiz-only and combined routes can all select NOW and NEXT when the e
 | Insufficient usable analysis data | Offer a retake with a clearer photo or continue with the Quiz. |
 | Free analysis limit reached | Explain the limit and offer the Quiz. |
 
-Every failure screen offers **Continue to Quiz** alongside any applicable retry guidance. When a new photo is submitted, clear any prior result from the active analysis state and associate responses with the current attempt. A failed current attempt supplies no photo evidence. Discard late results from superseded attempts, even if they succeed. Keep the consumer's profile and safety information when moving to the Quiz-only route. STEP 11-B3 implements and verifies these screen and session transitions.
+Every failure screen offers **Skip to Quiz** with **12 questions · No photo required**. Show **Retake Photo** when a new photo can address the failure. For camera permissions, analysis limits, service errors, and timeouts, give guidance specific to the cause. When a new photo is submitted, clear any prior result from the active analysis state and associate responses with the current attempt. A failed current attempt supplies no photo evidence. Discard late results from superseded attempts, even if they succeed. Selecting **Skip to Quiz** starts the Quiz-only Engine B route and preserves the consumer's profile and safety information. STEP 11-B3 implements and verifies these screen and session transitions.
 
 ### D07 · Photo analysis overlay
 

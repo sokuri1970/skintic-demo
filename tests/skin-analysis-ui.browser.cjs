@@ -101,7 +101,13 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         }
 
         async function finishQuiz(combined) {
-            await page.getByRole('button', { name: 'Continue to Quiz' }).click();
+            const outcome = page.locator('#modal-photo-outcome');
+            const continueButton = outcome.getByRole('button', { name: 'Continue to Quiz' });
+            const skipButton = outcome.getByRole('button', { name: 'Skip to Quiz' });
+            await (combined ? skipButton : continueButton).waitFor({ state: 'hidden' });
+            await outcome.getByText(combined ? '12 questions for a more personalized analysis.'
+                : '12 questions · No photo required', { exact: true }).waitFor();
+            await (combined ? continueButton : skipButton).click();
             await page.getByRole('button', { name: 'Start Quiz' }).click();
             await arrow.waitFor({ state: 'hidden' });
             await page.getByLabel('Very', { exact: true }).check();
@@ -151,7 +157,7 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         const startedFailure = new Promise(resolve => { interceptedFailure = resolve; });
         await gallerySubmit(route => new Promise(resolve => {
             failSubmission = async () => {
-                await route.fulfill({ status: 422, json: { error: 'Use bright, even lighting.' } });
+                await route.fulfill({ status: 422, json: { code: 'photo_quality', error: 'Use bright, even lighting.' } });
                 resolve();
             };
             interceptedFailure();
@@ -165,6 +171,7 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         assert.deepEqual(await page.evaluate(() => selectedCartItems), []);
         await failSubmission();
         await page.getByText('Use bright, even lighting.').waitFor();
+        await page.locator('#modal-photo-outcome').getByRole('button', { name: 'Retake Photo' }).waitFor();
         assert.equal(await report.isHidden(), true);
         assert.equal(await page.locator('#view-home').isVisible(), true);
         assert.equal(await page.locator('#profile-name').inputValue(), 'Test Profile');
@@ -204,6 +211,8 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         let timeoutRelease;
         await gallerySubmit(() => new Promise(resolve => { timeoutRelease = resolve; }));
         await page.getByText(/Photo analysis timed out/).waitFor();
+        await page.getByRole('button', { name: 'Skip to Quiz' }).waitFor();
+        await page.locator('#modal-photo-outcome').getByRole('button', { name: 'Retake Photo' }).waitFor({ state: 'hidden' });
         await page.getByText('Checking visible skin characteristics...').waitFor({ state: 'hidden' });
         timeoutRelease?.();
         await page.keyboard.press('Escape');
@@ -215,11 +224,13 @@ test('photo, quiz, dropped responses and mobile scroll navigation use mocked ser
         });
         await page.evaluate(() => triggerDirectCamera());
         await page.getByText(/Check camera permissions/).waitFor();
-        await page.getByRole('button', { name: 'Continue to Quiz' }).waitFor();
+        await page.getByRole('button', { name: 'Skip to Quiz' }).waitFor();
+        await page.locator('#modal-photo-outcome').getByRole('button', { name: 'Retake Photo' }).waitFor({ state: 'hidden' });
         await page.keyboard.press('Escape');
         await gallerySubmit(() => assert.fail('Quota-exhausted analysis reached API'));
         await page.getByText(/used your free photo scans/).waitFor();
-        await page.getByRole('button', { name: 'Continue to Quiz' }).waitFor();
+        await page.getByRole('button', { name: 'Skip to Quiz' }).waitFor();
+        await page.locator('#modal-photo-outcome').getByRole('button', { name: 'Retake Photo' }).waitFor({ state: 'hidden' });
         await arrow.waitFor({ state: 'hidden' });
         await page.keyboard.press('Escape');
         await page.setViewportSize({ width: 1280, height: 900 });

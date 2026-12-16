@@ -83,6 +83,8 @@
         get('photo-outcome-title').textContent = success ? 'Your photo analysis is ready' : 'Photo analysis unavailable';
         get('photo-outcome-message').textContent = message;
         get('view-photo-results').hidden = !success;
+        get('photo-continue-quiz').hidden = !success;
+        get('photo-skip-quiz').hidden = success;
         get('retry-photo').hidden = success || !retry || !retakeAction;
         get('photo-quiz-note').textContent = success
             ? '12 questions for a more personalized analysis.' : '12 questions · No photo required';
@@ -125,7 +127,7 @@
         } catch {
             if (attempt !== revision) return;
             successfulPhoto = null;
-            showPhotoOutcome('Check camera permissions and try again, or continue to the quiz.');
+            showPhotoOutcome('Check camera permissions in your browser settings, or skip to the quiz.', false, false);
         }
     }
 
@@ -182,8 +184,9 @@
             if (attempt !== revision) return;
             clearScan();
             if (!response.ok) {
+                const canRetake = ['photo_quality', 'image', 'resolution', 'no_observations'].includes(result?.code);
                 showPhotoOutcome(typeof result?.error === 'string' && result.error
-                    ? result.error : 'We could not analyze this photo. Please try again.');
+                    ? result.error : 'Photo analysis is unavailable. Try again later or skip to the quiz.', false, canRetake);
             } else if (result?.warnings?.length) {
                 showPhotoOutcome('Face the camera directly and retake your photo.');
             } else if (!result?.metrics || Array.isArray(result.metrics) ||
@@ -196,8 +199,8 @@
         } catch {
             if (attempt !== revision) return;
             clearScan();
-            showPhotoOutcome(deadline.aborted ? 'Photo analysis timed out. Please try again.'
-                : 'Photo analysis could not be reached. Check your connection and try again.');
+            showPhotoOutcome(deadline.aborted ? 'Photo analysis timed out. Try again later or skip to the quiz.'
+                : 'Photo analysis could not be reached. Check your connection or skip to the quiz.', false, false);
         } finally {
             if (attempt === revision) activeRequest = null;
         }
@@ -357,6 +360,7 @@
     get('submit-photo').addEventListener('click', submitPhoto);
     get('view-photo-results').addEventListener('click', () => showResults(successfulPhoto));
     get('photo-continue-quiz').addEventListener('click', () => openQuizModal(true));
+    get('photo-skip-quiz').addEventListener('click', () => openQuizModal());
     document.querySelectorAll('[data-analysis-close]').forEach(button => button.addEventListener('click', cancelAnalysis));
     get('quiz-start').addEventListener('click', () => {
         quizIndex = 0;
