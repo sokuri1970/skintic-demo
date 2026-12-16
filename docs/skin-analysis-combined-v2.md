@@ -69,3 +69,21 @@ Verify product-specific precaution filtering in STEP 11-C1/C2 and enforce the NE
 Keep the Quiz V2 Q11 contract and defer expansion of the Safety Filters screen. Consumers can report known restrictions using plain language. Product Master will carry verified ingredients and precautions, and missing safety information remains unresolved. Apply confirmed consumer restrictions when selecting products.
 
 STEP 11-C1 covers verified ingredients and precautions for about 30 actual STYLEKOREAN products. STEP 11-C2 covers product-specific recommendation safety rules. STEP 11-E covers shopping and purchase verification. Show key precautions below each product name and provide Ingredients & Precautions on the product detail page. Label official manufacturer precautions separately from SKINTIC guidance and record a verifiable source for each.
+
+## D08 · Scroll navigation
+
+On the home and analysis results views, place a circular down-arrow button in a centered row below the scrollable content. Display it only when more content is below the current viewport. Move down roughly one viewport on activation. Hide it at the bottom and show it again on upward scroll when more content becomes available. Keep it hidden while the camera, photo preview, analysis popup, Quiz, or another modal is open. The dedicated row keeps the button clear of purchasing controls. Use a native button with a descriptive accessible name and respect reduced motion. STEP 11-E will extend the behavior to shopping and other long content views.
+
+Verify a short view with no arrow, downward movement and end-of-content hiding, visibility on upward scroll, modal suppression, keyboard activation, and mobile control clearance. Use mocked browser routes for the photo and Quiz flow tests.
+
+## STEP 11-B3 local verification
+
+The browser uses the committed `assets/skin-engine.js` bundle generated from the existing CommonJS source. Run `node scripts/build-skin-engine.js` after changing those modules and `node scripts/build-skin-engine.js --check` to check that the bundle matches. Run `node --test tests/*.test.js` for the engine suite and `node --test tests/skin-analysis-ui.browser.cjs` with local Playwright and Chromium for the mocked browser flow.
+
+### STEP 11-B3 failure overlay regression
+
+A new photo submission clears the active result, hides both report sections, resets the report's product selections and returns the view to Home before the request. A failed submission keeps Home behind the failure dialog. The profile, safety answers, and saved plan history are retained. Request revision checks discard superseded responses.
+
+The Chromium regression covers success followed by a new submission and failure, removal of the previous report and checkout selection, Quiz-only results, preservation of profile and safety data and saved history, and cancellation with a late response. A 390 × 720 mock capture confirmed that Home replaces the previous result behind the failure dialog.
+
+On physical devices, verify iOS Safari and Android Chrome camera permissions, photo orientation and retakes, changes in available height when the address bar or keyboard moves, analysis dialog clipping, and D08 arrow placement.

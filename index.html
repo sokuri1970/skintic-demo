@@ -137,6 +137,26 @@
         details.demo-faq { border-bottom: 1px solid #f1f5f9; padding: 9px 0; font-size: 12px; }
         details.demo-faq summary { font-weight: 800; color: #1e293b; cursor: pointer; }
         details.demo-faq p { color: #475569; margin-top: 5px; line-height: 1.45; }
+        [hidden] { display: none !important; }
+        body { flex-direction: column; }
+        .phone-container { min-height: 0; height: min(860px, calc(100dvh - 52px)); max-height: none; }
+        .scroll-dock { height: 48px; display: grid; place-items: center; }
+        #scroll-hint-arrow { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #5b21b6; color: white; font-size: 20px; cursor: pointer; }
+        #scroll-hint-arrow:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+        .analysis-photo { display: block; width: 100%; max-height: 42vh; object-fit: contain; border-radius: 12px; }
+        #photo-preview, .scan-frame { margin: 12px auto; background: #f5f3ff; }
+        .scan-frame { position: relative; overflow: hidden; border-radius: 12px; }
+        .scan-line { position: absolute; inset: 0 0 auto; height: 3px; background: #a78bfa; box-shadow: 0 0 14px #7c3aed; }
+        #modal-photo-scan.is-scanning .scan-line { animation: photo-scan 2s ease-in-out infinite alternate; }
+        @keyframes photo-scan { from { top: 5%; } to { top: 95%; } }
+        @media (prefers-reduced-motion: reduce) { .scan-line { display: none; } }
+        .quiz-card { text-align: left; max-width: 440px; }
+        #quiz-progress { width: 100%; accent-color: #7c3aed; }
+        #quiz-question { border: 0; margin: 12px 0; }
+        #quiz-options label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px; }
+        #quiz-options textarea { width: 100%; min-height: 60px; font: inherit; }
+        #v2-results h2, #v2-results p, #v2-results ul { margin-bottom: 12px; }
+        #v2-results ul { padding-left: 22px; }
     </style>
     
     <script>
@@ -246,12 +266,13 @@
             <!-- 3. Skintic AI Skin Analysis (Refined Borderless Cards + Top Quiz Tip) -->
             <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <span style="font-size:16px; font-weight:800; color:#0f172a;">2. Skintic AI Skin Analysis</span>
+                    <span style="font-size:16px; font-weight:800; color:#0f172a;">Choose How to Analyze Your Skin</span>
                     <span class="scan-limit-text" id="limit-indicator" style="margin:0; font-size:11px; font-weight:700; color:#6d28d9; background:#f5f3ff; padding:4px 9px; border-radius:999px;">3 of 3 free scans</span>
                 </div>
 
                 <div style="background:#f8fafc; color:#475569; font-size:11.5px; font-weight:600; padding:9px 11px; border-radius:12px; margin-bottom:12px; line-height:1.45;">
-                    💡 Dim lighting or photo scan didn't work? Try the <strong style="color:#6d28d9;">30-Second Skin Quiz</strong> anytime.
+                    AI Photo Analysis evaluates visible skin characteristics, while the Skin Quiz captures how your skin feels and what concerns you most.
+                    <br>You can choose either method or combine both for a more personalized skincare recommendation.
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
@@ -278,7 +299,7 @@
                     
                 </div>
                 <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:10px; font-weight:600;">
-                    🔒 Takes ~30 seconds · Photos deleted immediately after scan
+                    Review your photo before sending it for analysis.
                 </div>
             </div>
 
@@ -325,10 +346,11 @@
             </div>
 
             <!-- Floating Mobile Scroll Indicator -->
-            <div id="scroll-hint-arrow" onclick="window.scrollBy({top: 320, behavior: 'smooth'})" style="position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.78); color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 12px rgba(0,0,0,0.18);">↓</div>
         </div>
 
         <div id="view-report" class="page-view">
+            <section id="v2-results" hidden aria-live="polite"></section>
+            <div id="legacy-report">
         <div id="email-status-banner" style="padding:10px 12px; border-radius:10px; font-size:11.5px; font-weight:700; margin-bottom:14px; text-align:center; cursor:pointer;"></div>
             
             <div class="report-header">
@@ -412,6 +434,7 @@
 
                 <button type="button" class="btn-retake" onclick="goHome()" style="width:100%;">🔄 Retake Photo / New Scan</button>
             </div>
+            </div>
          </div>
         
         <div id="view-checkout" class="page-view">
@@ -465,6 +488,10 @@
         </footer>
     </div>
 
+    <div class="scroll-dock">
+        <button type="button" id="scroll-hint-arrow" aria-label="Scroll to more content" hidden>↓</button>
+    </div>
+
     <div id="modal-camera" class="overlay-modal">
         <div class="modal-card" style="padding:16px;">
             <span class="badge">📷 Live AI Scanner</span>
@@ -473,7 +500,7 @@
                 <video id="live-video" autoplay playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
                 <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:180px; height:230px; border:2px dashed rgba(255,255,255,0.85); border-radius:50%; pointer-events:none;"></div>
             </div>
-            <button type="button" class="btn-primary" onclick="captureLivePhoto()">📸 Capture & Analyze Now</button>
+            <button type="button" class="btn-primary" onclick="captureLivePhoto()">Capture Photo</button>
             <button type="button" class="btn-retake" onclick="closeLiveCamera()">Cancel</button>
         </div>
     </div>
@@ -483,6 +510,41 @@
             <div class="spinner"></div>
             <h3 style="font-size:16px; font-weight:800; color:#0f172a;">✨ Skintic AI is analyzing your skin...</h3>
             <p style="font-size:12px; color:#64748b; margin-top:6px;">Preparing your skin observations and routine.</p>
+        </div>
+    </div>
+
+    <div id="modal-photo-preview" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="photo-preview-title">
+        <div class="modal-card">
+            <h2 id="photo-preview-title" tabindex="-1">Photo Preview</h2>
+            <img id="photo-preview" class="analysis-photo" alt="Your photo preview">
+            <p>Submitting sends your photo to our AI analysis provider. Skintic does not store your photo permanently.</p>
+            <button type="button" class="btn-retake" id="retake-photo">Retake Photo</button>
+            <button type="button" class="btn-primary" id="submit-photo">Submit for AI Analysis</button>
+            <button type="button" class="btn-retake" data-analysis-close>Cancel</button>
+        </div>
+    </div>
+
+    <div id="modal-photo-scan" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="photo-scan-title">
+        <div class="modal-card">
+            <h2 id="photo-scan-title" tabindex="-1">Skintic AI is analyzing your skin</h2>
+            <div class="scan-frame">
+                <img id="scanning-photo" class="analysis-photo" alt="Your submitted photo">
+                <div class="scan-line" aria-hidden="true"></div>
+            </div>
+            <p role="status">Checking visible skin characteristics...</p>
+            <button type="button" class="btn-retake" data-analysis-close>Cancel</button>
+        </div>
+    </div>
+
+    <div id="modal-photo-outcome" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="photo-outcome-title">
+        <div class="modal-card">
+            <h2 id="photo-outcome-title" tabindex="-1"></h2>
+            <p id="photo-outcome-message"></p>
+            <button type="button" class="btn-primary" id="view-photo-results">View My Results</button>
+            <button type="button" class="btn-retake" id="retry-photo">Retake Photo</button>
+            <button type="button" class="btn-retake" id="photo-continue-quiz">Continue to Quiz</button>
+            <p id="photo-quiz-note"></p>
+            <button type="button" class="btn-retake" data-analysis-close>Close</button>
         </div>
     </div>
 
@@ -497,21 +559,22 @@
         </div>
     </div>
 
-    <div id="modal-quiz" class="overlay-modal">
-        <div class="modal-card" style="text-align:left; max-width:440px; width:92%; max-height:85vh; overflow-y:auto;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <h3 style="margin:0; font-size:17px; font-weight:800; color:#0f172a;">📝 30-Second Skin Quiz</h3>
-                <button type="button" onclick="closeModals()" style="background:none; border:none; font-size:20px; color:#64748b; cursor:pointer;">✕</button>
+    <div id="modal-quiz" class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-heading">
+        <div class="modal-card quiz-card">
+            <h2 id="quiz-heading" tabindex="-1">Skin Quiz</h2>
+            <div id="quiz-intro">
+                <p>12 questions. You can skip questions that do not apply.</p>
+                <button type="button" class="btn-primary" id="quiz-start">Start Quiz</button>
             </div>
-            <p style="margin:0 0 14px; font-size:12px; color:#475569; background:#f8fafc; padding:8px 12px; border-radius:10px; line-height:1.4;">
-                <strong>Guide:</strong> <b>1</b> = Rarely / Mild &nbsp;·&nbsp; <b>2</b> = Moderate &nbsp;·&nbsp; <b>3</b> = Often / Strong &nbsp;·&nbsp; <b>Skip</b> = Not relevant
-            </p>
-            <div id="surveyList" style="display:flex; flex-direction:column; gap:14px;"></div>
-            <div style="margin-top:18px;">
-                <button type="button" class="btn-primary" onclick="submitTwelveStepQuiz()">See My K-Beauty Routine →</button>
-                <button type="button" class="btn-retake" onclick="closeModals()">Cancel</button>
+            <div id="quiz-step" hidden>
+                <p id="quiz-position" aria-live="polite"></p>
+                <progress id="quiz-progress" max="12" aria-label="Quiz progress"></progress>
+                <fieldset id="quiz-question"><legend tabindex="-1" id="quiz-prompt"></legend><div id="quiz-options"></div></fieldset>
+                <button type="button" class="btn-retake" id="quiz-back">Back</button>
+                <button type="button" class="btn-primary" id="quiz-continue">Continue</button>
             </div>
-        </div>        
+            <button type="button" class="btn-retake" data-analysis-close>Close</button>
+        </div>
     </div>
 
     <div id="modal-history" class="overlay-modal">
@@ -564,7 +627,6 @@
                 let usage = JSON.parse(localStorage.getItem('skintic_usage') || '{"date":"","count":0}');
                 if (usage.date !== today) usage = { date: today, count: 0 };
                 if (usage.count >= 3 && !userEmail) {
-                    alert("You've reached the daily limit of 3 free guest scans. Register your email to unlock unlimited scans!");
                     return false;
                 }
                 usage.count += 1;
@@ -584,80 +646,13 @@
         }
 
         let aiResultMetrics = { mode: 'shop' };
-        let photoAnalysis = null;
-        let quizAnalysis = null;
-        let photoBusy = false;
-        let cameraOpening = false;
         let reportRevision = 0;
-        let activeVideoStream = null;
         const maxAnalysisImageLength = 600000;
 
         function selectAnalysis(result) {
             reportRevision++;
             aiResultMetrics = result;
         }
-
-        async function triggerDirectCamera() {
-            if (photoBusy || cameraOpening || activeVideoStream || !checkScanLimit()) return;
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                cameraOpening = true;
-                try {
-                    activeVideoStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-                        audio: false
-                    });
-                    const videoEl = document.getElementById('live-video');
-                    videoEl.srcObject = activeVideoStream;
-                    document.getElementById('modal-camera').style.display = 'flex';
-                    return;
-                } catch (err) {
-                    console.warn('In-app camera fallback:', err);
-                } finally {
-                    cameraOpening = false;
-                }
-            }
-            const camInput = document.getElementById('direct-camera-input');
-            camInput.value = '';
-            camInput.click();
-        }
-            
-        function captureLivePhoto() {
-           try {
-                if (navigator.vibrate) navigator.vibrate(60);
-            } catch(e) {}
-
-            const videoEl = document.getElementById('live-video');
-            if (!videoEl.videoWidth || !videoEl.videoHeight) {
-                alert('The camera is still getting ready. Please try again.');
-                return;
-            }
-            if (photoBusy) return;
-            void runRealAiAnalysis(videoEl, true);
-        }
-
-        function closeLiveCamera() {
-            if (activeVideoStream) {
-                activeVideoStream.getTracks().forEach(track => track.stop());
-                activeVideoStream = null;
-            }
-            document.getElementById('modal-camera').style.display = 'none';
-        }
-
-        
-        function triggerGallery() {
-            if (photoBusy || cameraOpening || activeVideoStream || !checkScanLimit()) return;
-            const input = document.getElementById('camera-input');
-            input.value = '';
-            input.click();
-        }
-
-        function handlePhotoSelected(event) {
-            const file = event.target.files?.[0];
-            if (file) void runRealAiAnalysis(file);
-        }
-
-        function openQuizModal() { document.getElementById('modal-quiz').style.display = 'flex'; }
-        function submitQuiz() { closeModals(); startAnalysisProcess(); }
 
         const advisorConcerns = {
             Dryness: 'cream',
@@ -735,24 +730,6 @@
             return { sku, name, advice: copy.join(' ') };
         }
 
-        function startAnalysisProcess() {
-            quizAnalysis = {
-                mode: 'quiz',
-                profile: readAdvisorProfile(({ Hydration: 'Dryness' })[document.getElementById('quiz-concern').value] ||
-                    document.getElementById('quiz-concern').value)
-            };
-            selectAnalysis(quizAnalysis);
-            const revision = reportRevision;
-            const loading = document.getElementById('modal-loading');
-            loading.style.display = 'flex';
-            setTimeout(() => {
-                if (revision !== reportRevision) return;
-                loading.style.display = 'none';
-                syncProfileContact();
-                renderReport();
-            }, 2200);
-        }
-
         async function resizeImageForAdvancedApi(source) {
             let drawable = source;
             let url;
@@ -781,64 +758,6 @@
                 throw new Error('The photo is too large to upload. Choose a smaller photo.');
             } finally {
                 if (url) URL.revokeObjectURL(url);
-            }
-        }
-
-        async function runRealAiAnalysis(source, fromCamera = false) {
-            if (photoBusy) return;
-            photoBusy = true;
-            const revision = ++reportRevision;
-            const profile = readAdvisorProfile();
-            const loading = document.getElementById('modal-loading');
-            loading.style.display = 'flex';
-            let message = 'Unable to read the photo. Choose a clear JPEG or PNG image.';
-            try {
-                const image = await resizeImageForAdvancedApi(source);
-                if (fromCamera) closeLiveCamera();
-                if (revision !== reportRevision) return;
-                message = 'Photo analysis could not be reached. Check your connection or use the skin quiz.';
-                const res = await fetch('/api/skin-analysis', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image }),
-                    signal: AbortSignal.timeout(30000)
-                });
-                const json = await res.json().catch(() => null);
-                message = typeof json?.error === 'string' && !res.ok ? json.error : 'Photo analysis did not return usable observations.';
-                const metrics = json?.metrics;
-                if (!res.ok || !metrics || typeof metrics !== 'object' ||
-                    Array.isArray(metrics) || !Object.keys(metrics).length) throw new Error(message);
-
-                const pores = Object.values(metrics.pores ?? {});
-                const wrinkles = Object.values(metrics.wrinkles ?? {});
-                if (revision !== reportRevision) return;
-                photoAnalysis = {
-                    mode: 'photo', profile, metrics,
-                    headPoseWarning: json.warnings?.includes('imporper_headpose') === true,
-                    photo: {
-                        skinType: metrics.skinType?.value,
-                        pores: pores.length ? { detected: pores.filter(reading => reading.value === 1).length, checked: pores.length } : null,
-                        spots: metrics.skin_spot?.length > 0,
-                        fineLines: { detected: wrinkles.filter(reading => reading.value === 1).length }
-                    }
-                };
-                aiResultMetrics = photoAnalysis;
-                try {
-                    if (!localStorage.getItem('skintic_day1_date')) {
-                        localStorage.setItem('skintic_day1_date', new Date().toLocaleDateString('en-US'));
-                    }
-                } catch (error) {}
-                syncProfileContact();
-                renderReport();
-            } catch (error) {
-                if (revision !== reportRevision) return;
-                if (error.name === 'TimeoutError') message = 'Photo analysis timed out. You can use the skin quiz or try again later.';
-                else if (error.name === 'Error') message = error.message;
-                alert(message);
-            } finally {
-                if (fromCamera) closeLiveCamera();
-                if (revision === reportRevision) loading.style.display = 'none';
-                photoBusy = false;
             }
         }
 
@@ -879,88 +798,6 @@
             return lines;
         }
 
-            const SURVEY_ITEMS = [
-            { t: "How tight does your skin feel 2 hours after washing?", k: "Dryness" },
-            { t: "How oily do your forehead and nose look by afternoon?", k: "Oiliness" },
-            { t: "How often have you had breakouts in the past month?", k: "Redness" },
-            { t: "How easily does your face turn red in cold wind or temperature changes?", k: "Redness" },
-            { t: "How visible are the pores on your cheeks?", k: "Pores" },
-            { t: "How uneven or dull is your skin tone, or how visible are dark spots?", k: "Pigmentation" },
-            { t: "How much do fine lines around your eyes or mouth bother you?", k: "Wrinkles" },
-            { t: "How uncomfortable is your skin without moisturizer?", k: "Dryness" },
-            { t: "How much does your makeup fade or slide by afternoon?", k: "Oiliness" },
-            { t: "How often does new skincare sting or itch on your skin?", k: "Redness" },
-            { t: "How often does your skin look dull or tired by midday?", k: "Pigmentation" },
-            { t: "How much time do you spend outdoors on a typical day?", k: null }
-        ];
-
-        function buildSurvey() {
-            const box = document.getElementById('surveyList');
-            if (!box) return;
-            box.innerHTML = SURVEY_ITEMS.map((item, i) => `
-                <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
-                    <p style="margin:0 0 8px; font-size:13.5px; font-weight:700; color:#1e293b; line-height:1.4;">${i + 1}. ${item.t}</p>
-                    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
-                        ${[1, 2, 3].map(v => `
-                            <label style="cursor:pointer;">
-                                <input type="radio" name="q${i}" value="${v}" style="display:none;" onchange="highlightQuizOpt(this)">
-                                <span class="q-pill" style="display:block; text-align:center; padding:8px 0; border:1.5px solid #e2e8f0; border-radius:10px; font-size:13px; font-weight:700; color:#334155; background:#fff;">${v}</span>
-                            </label>
-                        `).join('')}
-                        <label style="cursor:pointer;">
-                            <input type="radio" name="q${i}" value="0" style="display:none;" onchange="highlightQuizOpt(this)">
-                            <span class="q-pill" style="display:block; text-align:center; padding:8px 0; border:1.5px solid #e2e8f0; border-radius:10px; font-size:12.5px; font-weight:600; color:#64748b; background:#fff;">Skip</span>
-                        </label>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function highlightQuizOpt(input) {
-            const group = input.closest('div');
-            if (!group) return;
-            group.querySelectorAll('.q-pill').forEach(span => {
-                span.style.background = '#fff';
-                span.style.borderColor = '#e2e8f0';
-                span.style.color = '#334155';
-            });
-            const active = input.nextElementSibling;
-            if (!active) return;
-            if (input.value === '0') {
-                active.style.background = '#475569';
-                active.style.borderColor = '#334155';
-                active.style.color = '#ffffff';
-            } else {
-                active.style.background = '#eef2ff';
-                active.style.borderColor = '#4f46e5';
-                active.style.color = '#4338ca';
-            }
-        }
-
-        function submitTwelveStepQuiz() {
-            const totals = { Dryness: 0, Oiliness: 0, Redness: 0, Pores: 0, Pigmentation: 0, Wrinkles: 0 };
-            SURVEY_ITEMS.forEach((item, i) => {
-                const picked = document.querySelector(`input[name="q${i}"]:checked`);
-                const val = picked ? Number(picked.value) : 0;
-                if (item.k && val > 0) totals[item.k] += val;
-            });
-            const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-            const topConcern = sorted[0] && sorted[0][1] > 0 ? sorted[0][0] : 'Dryness';
-
-            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-                if (cb.value === topConcern) cb.checked = true;
-            });
-
-            const profile = readAdvisorProfile();
-            quizAnalysis = { mode: 'quiz', profile };
-            selectAnalysis(quizAnalysis);
-
-            if (typeof closeModals === 'function') closeModals();
-            syncProfileContact();
-            renderReport();
-        }
-
-        
         function buildSixStepRoutine(heroProductName) {
             const isAmpouleOrSerum = /ampoule|serum/i.test(heroProductName);
             const isCream = /cream/i.test(heroProductName);
@@ -1100,7 +937,6 @@
             return { name: nameVal, email: emailVal };
         }
 
-        document.addEventListener('DOMContentLoaded', buildSurvey);
 
         async function syncLeadToSupabase(payload) {
             let response;
@@ -1206,6 +1042,8 @@
         let reportLeadSave;
 
         function renderReport() {
+            document.getElementById('legacy-report').hidden = false;
+            document.getElementById('v2-results').hidden = true;
             const profile = aiResultMetrics.profile || readAdvisorProfile();
             selectedTarget = '';
            
@@ -1744,11 +1582,8 @@
             }
         }
 
-            window.addEventListener('scroll', () => {
-            const hint = document.getElementById('scroll-hint-arrow');
-            if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
-        });
-
     </script>
+    <script src="/assets/skin-engine.js"></script>
+    <script src="/assets/skin-analysis-ui.js"></script>
 </body>
 </html>
