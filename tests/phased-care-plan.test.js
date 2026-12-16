@@ -121,7 +121,7 @@ test('exposes check-in schedule and preserves input objects', () => {
     const result = buildPhasedCarePlan(input);
     assert.deepEqual(input, before);
     assert.deepEqual(result.reassessment, {
-        earlyCheckInWeeks: [4, 5], windowWeeks: [5, 15], defaultWeek: 12,
+        earlyCheckInWeeks: [4, 5], windowWeeks: [5, 12], defaultWeek: 12,
         decisions: ['maintain', 'adjust', 'proceed_to_next']
     });
     assert.equal(result.copy.title, 'Two perspectives. Your choice.');
@@ -134,7 +134,7 @@ test('keeps reassessment advisory and includes early-stop and product-specific g
     assert.equal(result.next.requiresReassessment, true);
     assert.equal(result.next.addToCart, false);
     assert.match(result.safetyGuidance.reviewTiming, /SKINTIC.*directions and evidence/);
-    assert.match(result.safetyGuidance.continuedCare, /beyond 15 weeks/);
+    assert.match(result.safetyGuidance.continuedCare, /beyond 12 weeks/);
     assert.match(result.safetyGuidance.introduceOneAtATime, /one at a time/);
     assert.match(result.safetyGuidance.stopAndSeekAdvice, /irritation.*gets worse.*stop.*dermatologist/);
 });
